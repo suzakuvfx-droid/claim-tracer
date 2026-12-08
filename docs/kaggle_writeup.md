@@ -2,7 +2,7 @@
 
 Subtítulo: rehace los análisis con los datos de cada paper, cita cada hallazgo en su fuente exacta y decide con una rúbrica fija.
 
-Repositorio: https://github.com/suzakuvfx-droid/claim-tracer · Video: `<enlace>`
+Repositorio: https://github.com/suzakuvfx-droid/claim-tracer · Video: https://drive.google.com/file/d/1y6NkfplDBtR1BvPKa7KHYnteeVBZzogn/view?usp=sharing
 
 ## Qué hace
 Para cada paper de la colección, un agente (Claude Fable 5.2) lee el `paper.pdf`, los datos, los suplementos y el README. Después rehace los análisis en Python con esos datos y compara sus números con los que reportaron los autores.
