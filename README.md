@@ -144,15 +144,17 @@ python -m src.review --collection ... --set budget_usd=20          # gasto máxi
 ```
 
 ### En Kaggle
-1. Sube `kaggle_upload/claim-tracer-src.zip` como Dataset con el nombre `claim-tracer-src`. El zip se genera con `python scripts/build_review_notebook.py`.
-2. Importa `notebooks/kaggle_review.ipynb`.
-3. En *Add Input* agrega la colección y `claim-tracer-src`. En *Add-ons > Secrets* agrega `ANTHROPIC_API_KEY`. Activa Internet, que solo se usa para llegar a la API.
-4. Dale a *Run All*. Los resultados quedan en `/kaggle/working/outputs/` y en `outputs.zip`.
+1. Importa `notebooks/kaggle_review.ipynb`.
+2. En *Add Input* agrega la colección. En *Add-ons > Secrets* agrega `ANTHROPIC_API_KEY`. Activa Internet: se usa para clonar el código de este repositorio y para llegar a la API.
+3. Dale a *Run All*. Los resultados quedan en `/kaggle/working/outputs/` y en `outputs.zip`.
+
+Si prefieres una copia fija del código en vez de clonarlo, sube `kaggle_upload/claim-tracer-src.zip` como Dataset `claim-tracer-src` y agrégalo también en *Add Input*. El zip se genera con `python scripts/build_review_notebook.py`.
 
 ### Probar sin API key
 ```powershell
 python scripts/make_sample_collection.py      # colección sintética de 2 papers (incluye una inconsistencia plantada)
-python -m pytest -q -p no:anyio               # 77 tests; el bucle de Claude y la rúbrica se prueban con un cliente falso
+python -m pytest -q -p no:anyio               # todos los tests; el bucle de Claude y la rúbrica se prueban con un cliente falso
+python -m src.review --collection data\sample_collection --out outputs_demo --llm mock   # el flujo completo, sin modelo y gratis
 ```
 
 ## Evaluación con errores sembrados

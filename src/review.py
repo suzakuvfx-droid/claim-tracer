@@ -445,9 +445,10 @@ def main(argv=None):
         cfg.review_llm = args.llm
     _safe_console()
     details = review_collection(args.collection, args.out, cfg, only=args.papers)
-    if details["papers"] and len(details["failed_papers"]) == details["papers"]:
-        raise SystemExit(f"No paper was reviewed: all {details['papers']} ended in error (see the messages above "
-                         f"and {Path(args.out) / 'collection_summary.md'}).")
+    if details["papers"] == len(details["failed_papers"]):  # no usable dossier at all: say so, exit with an error
+        why = (f"all {details['papers']} ended in error (see the messages above)" if details["papers"] else
+               f"none could start: {details['not_started_reason']}")
+        raise SystemExit(f"No paper was reviewed: {why}. Outputs: {args.out}")
     return details
 
 

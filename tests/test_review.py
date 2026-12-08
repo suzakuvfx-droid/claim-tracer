@@ -881,3 +881,65 @@ def test_a_pdf_the_api_cannot_read_is_replaced_by_its_text_and_the_paper_is_stil
     assert "could not be extracted" in retry[-1]["text"] and "attached as a PDF" not in retry[-1]["text"]
     d = json.loads((tmp_path / "out" / "dossiers" / "01_Broken_2026.json").read_text(encoding="utf-8"))
     assert not d.get("error")
+
+
+def test_text_files_in_other_encodings_are_read_and_cited_as_text(tmp_path):
+    # Windows/Excel exports: cp1252 ("año"), UTF-16 with BOM ("Unicode text"); utf-8 replaced them with garbage
+    from src.citations import check_citation
+
+    p = _paper(tmp_path / "01_Enc_2026_X")
+    (p / "data").mkdir()
+    (p / "data" / "latin.csv").write_bytes("año,größe\n1,2\n".encode("cp1252"))
+    (p / "data" / "unicode.txt").write_text("a\tb\n1\t2\n", encoding="utf-16")
+    b = load_bundle(p)
+    tb = Toolbox(b, cfg())
+    text, err = tb.call("read_file", {"path": "data/latin.csv"})
+    assert not err and "año,größe" in text
+    text, err = tb.call("read_file", {"path": "data/unicode.txt"})
+    assert not err and "a\tb" in text and "\x00" not in text
+    listing = tb.call("list_files", {})[0]
+    assert "columns: año, größe" in listing and "encoding='cp1252'" in listing  # the model can load it in pandas
+    ok = check_citation({"source": "data/latin.csv", "locator": "L1", "quote": "año,größe"}, b, {})
+    assert ok["valid"] and ok["quote_verified"]
+
+
+class InternalServerError(Exception):  # same names as the anthropic SDK's 5xx errors
+    pass
+
+
+class OverloadedError(InternalServerError):
+    pass
+
+
+class NotFoundError(Exception):  # a 404 (e.g. a mistyped model id) is not transient
+    pass
+
+
+def test_a_transient_api_error_in_the_middle_of_a_review_is_retried_not_fatal(tmp_path, monkeypatch):
+    pytest.importorskip("anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-not-a-real-key")
+    fake = _FakeMessages([OverloadedError("{'type': 'error', 'error': {'type': 'overloaded_error'}}"),
+                          _msg("end_turn", [_blk(type="text", text="DONE")]),
+                          _msg("end_turn", [_blk(type="text", text=json.dumps(FINAL))]),
+                          _msg("end_turn", [_blk(type="text", text=json.dumps({"overview": "ok"}))])])
+    agent = ClaudeAgent(cfg())
+    agent.client = SimpleNamespace(messages=fake, beta=SimpleNamespace(messages=fake))
+    waits = []
+    agent._sleep = waits.append
+    review_collection(str(COL), str(tmp_path), cfg().update({"decision_step": False}), agent=agent, only=["01"])
+    d = json.loads((tmp_path / "dossiers" / "01_Demo_2026.json").read_text(encoding="utf-8"))
+    assert not d.get("error") and len(fake.calls) == 4 and len(waits) == 1
+
+    fake = _FakeMessages([NotFoundError("model: claude-fable-9 not found")] * 3)
+    agent.client = SimpleNamespace(messages=fake, beta=SimpleNamespace(messages=fake))
+    review_collection(str(COL), str(tmp_path / "b"), cfg().update({"decision_step": False}), agent=agent, only=["01"])
+    d = json.loads((tmp_path / "b" / "dossiers" / "01_Demo_2026.json").read_text(encoding="utf-8"))
+    assert "not found" in d["error"] and len(fake.calls) == 1 and len(waits) == 1  # not retried
+
+
+def test_a_run_where_the_budget_lets_no_paper_start_ends_with_an_error(tmp_path, monkeypatch):
+    from src import review as review_mod
+
+    monkeypatch.setattr(review_mod, "make_agent", lambda c: _PaidMock(c, final=FINAL))
+    with pytest.raises(SystemExit, match="No paper was reviewed.*budget_usd"):
+        review_mod.main(["--collection", str(COL), "--out", str(tmp_path), "--set", "budget_usd=1", "verbose=false"])

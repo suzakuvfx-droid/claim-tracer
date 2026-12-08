@@ -236,9 +236,30 @@ def r_data_summary(path: Path) -> str:
     return _r_data_summary(str(path), path.stat().st_mtime)
 
 
+@lru_cache(maxsize=512)
+def _encoding(path: str, size: int, mtime: float) -> str:
+    with open(path, "rb") as f:
+        head = f.read(4_000_000)
+    if head.startswith((b"\xff\xfe", b"\xfe\xff")):  # UTF-16 BOM: Excel's "Unicode text", PowerShell exports
+        return "utf-16"
+    try:
+        head.decode("utf-8")
+    except UnicodeDecodeError as e:
+        if e.start < len(head) - 3:  # not only a character cut at the end of the sample
+            return "cp1252"  # Windows/Excel exports from Europe and the Americas ("año", "größe", "µg")
+    return "utf-8-sig"  # -sig: no BOM in the first header
+
+
+def text_encoding(path: Path) -> str:
+    """Encoding of a text file, the same for reading, listing and checking citations: utf-8 (with or without BOM),
+    utf-16 (BOM) or cp1252 when the bytes are not valid utf-8."""
+    st = path.stat()
+    return _encoding(str(path), st.st_size, st.st_mtime)
+
+
 def text_lines(path: Path, start: int = 1, n: int | None = None) -> list[str]:
     """Lines start..start+n-1 (1-based) without loading huge files into memory."""
-    with path.open(encoding="utf-8-sig", errors="replace") as f:  # -sig: no BOM in the first header
+    with path.open(encoding=text_encoding(path), errors="replace") as f:
         it = itertools.islice(f, start - 1, None if n is None else start - 1 + n)
         return [l.rstrip("\r\n") for l in it]
 
@@ -356,6 +377,9 @@ class Toolbox:
                     info += f", {n - 1 if n else '?'} data rows, {len(cols)} columns: {', '.join(cols[:25])}"
                     if len(cols) > 25:
                         info += ", ..."
+                    enc = text_encoding(path)
+                    if enc != "utf-8-sig":  # pandas would fail or garble it: say how to load it the first time
+                        info += f"; not utf-8, load with pandas.read_csv(path, encoding='{enc}')"
                 elif ext in SHEET_EXTS:
                     sheets = sheet_lines(path)
                     info += "; sheets: " + "; ".join(f"{k} ({len(v)} lines)" for k, v in list(sheets.items())[:15])

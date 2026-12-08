@@ -8,15 +8,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+REPO = "https://github.com/suzakuvfx-droid/claim-tracer"
 FIND_CODE = """import glob, os, shutil, subprocess, sys
-CODE_DIR = '/kaggle/working'
+INPUT, CODE_DIR = '/kaggle/input', '/kaggle/working'
+REPO = '""" + REPO + """'
 def find(name):
-    hits = glob.glob(f'/kaggle/input/**/{name}', recursive=True)
+    hits = glob.glob(f'{INPUT}/**/{name}', recursive=True)
     return hits[0] if hits else None
-p = find('review.py')
-if not p:
-    print('\\n'.join(glob.glob('/kaggle/input/**', recursive=True)[:60]))
-    raise FileNotFoundError('Code not found: add the claim-tracer-src dataset with Add Input')
+p = find('review.py')  # the claim-tracer-src dataset, if it was added with Add Input
+if not p:  # otherwise the public repository (Internet is on anyway, for the Claude API)
+    clone = f'{CODE_DIR}/claim-tracer'
+    if not os.path.exists(f'{clone}/src/review.py'):
+        subprocess.run(['git', 'clone', '--depth', '1', REPO, clone], check=True)
+    p = f'{clone}/src/review.py'
 os.makedirs(f'{CODE_DIR}/src', exist_ok=True)
 for f in glob.glob(os.path.join(os.path.dirname(p), '*.py')):
     shutil.copy(f, f'{CODE_DIR}/src/')
@@ -36,9 +40,10 @@ re-runs the analysis in Python, compares its numbers with the reported ones and 
 every finding cites its source (file and page or line, or the analysis run). Then it writes a collection summary.
 
 Setup, in the right panel:
-1. In *Add Input*, add the competition dataset (`AI_Robotix_Hackathon_Papers`) and the `claim-tracer-src` dataset (this code).
+1. In *Add Input*, add the paper collection (e.g. `AI_Robotix_Hackathon_Papers`). The code is cloned from the public
+   repository; to use a fixed copy instead, also add the `claim-tracer-src` dataset (`kaggle_upload/claim-tracer-src.zip`).
 2. In *Add-ons > Secrets*, add `ANTHROPIC_API_KEY` and tick it for this notebook. Without it the free local model (Qwen2.5-7B, needs GPU T4) is used.
-3. In *Settings*, turn Internet on. It is only used to reach the Claude API; the agent itself has no web access and only uses the supplied files."""),
+3. In *Settings*, turn Internet on. It is used to get the code and reach the Claude API; the agent itself has no web access and only uses the supplied files."""),
     ("code", "# 1) Load the code\n" + FIND_CODE),
     ("code", """# 2) API key from Kaggle Secrets (never written in the notebook)
 try:

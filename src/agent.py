@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import json
+import time
 
 from .collection import PaperBundle
 from .config import Config
@@ -28,6 +29,17 @@ PRIORITY = {"abstract": 0, "results": 1, "conclusion": 2, "discussion": 3, "meth
 
 NO_KEY = ("ANTHROPIC_API_KEY is not set in this terminal/notebook. Set it first, e.g. in PowerShell: "
           '$env:ANTHROPIC_API_KEY = "<your key>"  (Kaggle: Add-ons -> Secrets).')
+
+# Errors that a later attempt can succeed on (anthropic SDK / httpx class names, matched over the whole MRO)
+TRANSIENT_ERRORS = {"APIConnectionError", "InternalServerError", "RateLimitError", "RetryableError",
+                    "RequestTimeoutError", "TransportError"}
+TRANSIENT_WAITS = (10, 30, 60)  # seconds before attempts 2, 3 and 4
+
+
+def _transient(e: Exception) -> bool:
+    names = {c.__name__ for c in type(e).__mro__}
+    text = str(e).lower()
+    return bool(names & TRANSIENT_ERRORS) or "overloaded" in text or "'api_error'" in text
 
 
 class ReviewDeclined(RuntimeError):
@@ -98,6 +110,7 @@ class ClaudeAgent:
         self.fallbacks = cfg.claude_fallbacks
         self.system_role = True  # mid-conversation {"role": "system"} notes (model-gated; folded into user text if not)
         self.json_format = True  # output_config.format accepted; off after a "grammar too large" 400
+        self._sleep = time.sleep  # waits between attempts after a transient API error (tests replace it)
 
     def describe(self) -> str:
         return f"{self.cfg.claude_model} (Anthropic API, effort={self.cfg.claude_effort}, adaptive thinking)"
@@ -118,8 +131,7 @@ class ClaudeAgent:
             kw.update(betas=["server-side-fallback-2026-07-01"], fallbacks="default")
             api = self.client.beta.messages
         try:
-            with api.stream(**kw) as stream:
-                msg = stream.get_final_message()
+            msg = self._stream_with_retries(api, kw)
         except ValueError as e:  # streamed tool input that is not valid JSON; API errors are not ValueError
             return None, str(e)
         except self.anthropic.BadRequestError as e:
@@ -154,6 +166,22 @@ class ClaudeAgent:
             raise
         usage.add(getattr(msg, "model", None) or cfg.claude_model, msg.usage)
         return msg, None
+
+    def _stream_with_retries(self, api, kw: dict):
+        """One streamed request. The SDK retries a request that fails before streaming starts; an error in the
+        middle of a stream (overloaded, internal error, dropped connection) reaches us instead, and would cost the
+        paper everything paid so far: the same request is sent again after a short wait."""
+        for attempt, wait in enumerate((*TRANSIENT_WAITS, None)):
+            try:
+                with api.stream(**kw) as stream:
+                    return stream.get_final_message()
+            except Exception as e:
+                if wait is None or not _transient(e):
+                    raise
+                print(f"[claude] {type(e).__name__} from the API ({str(e)[:150]}); attempt {attempt + 2} of "
+                      f"{len(TRANSIENT_WAITS) + 1} in {wait}s", flush=True)
+                self._sleep(wait)
+        raise AssertionError("unreachable")
 
     def _attaches_pdf(self, bundle: PaperBundle) -> bool:
         cfg, pdf = self.cfg, bundle.paper_file
