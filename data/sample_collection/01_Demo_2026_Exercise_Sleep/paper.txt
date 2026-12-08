@@ -1,0 +1,31 @@
+Effects of Daily Aerobic Exercise on Sleep Quality in Older Adults: A Randomized Controlled Trial
+(Synthetic example paper written for pipeline testing.)
+
+Abstract
+We conducted a 12-week randomized controlled trial with 240 adults aged 65 to 80 years. Participants assigned to daily 30-minute aerobic exercise improved their Pittsburgh Sleep Quality Index (PSQI) score by 3.1 points compared with 0.4 points in the control group (p < 0.001). We also found that sleep onset latency decreased by 12 minutes in the exercise group. Exercise had no significant effect on total body weight.
+
+Introduction
+Poor sleep is common among older adults and is associated with cognitive decline, falls and cardiovascular disease. Previous studies suggested that physical activity may improve sleep, but most were observational and short. In this study, we aim to test whether a structured aerobic program improves sleep quality.
+
+Methods
+Participants were recruited from three community centers in Santo Domingo between January and June 2025. Eligible adults were aged 65 to 80 years and reported poor sleep (PSQI greater than 5). A total of 240 participants were randomized 1:1 to an exercise group or a control group that received health education only. The exercise group performed 30 minutes of brisk walking or stationary cycling every day for 12 weeks under supervision.
+
+Sleep quality was measured with the Pittsburgh Sleep Quality Index at baseline and at week 12. Sleep onset latency was measured with wrist actigraphy over seven consecutive nights. Body weight was measured with a calibrated digital scale.
+
+Results
+Of the 240 randomized participants, 226 (94%) completed the trial. The mean age was 71.4 years and 58% were women. Baseline characteristics were similar between groups.
+
+At week 12, the PSQI score improved by 3.1 points in the exercise group versus 0.4 points in the control group (mean difference 2.7, 95% CI 2.1 to 3.3, p < 0.001). Actigraphy showed that sleep onset latency decreased by 12 minutes in the exercise group and by 2 minutes in the control group (p = 0.003).
+
+Total body weight did not differ significantly between groups at week 12 (mean change -0.6 kg vs -0.3 kg, p = 0.41). Adherence to the exercise sessions was high, with participants attending 87% of scheduled sessions.
+
+Table 2. Secondary outcomes at week 12. Daytime sleepiness (Epworth score) decreased by 1.8 points in the exercise group and 0.5 points in the control group (p = 0.02). Self-reported fatigue was lower in the exercise group.
+
+Discussion
+Our findings indicate that daily aerobic exercise significantly improves subjective and objective sleep in older adults. The effect size on PSQI is clinically meaningful. The lack of weight change suggests that the sleep benefit is not mediated by weight loss. A limitation is that participants were not blinded to group assignment.
+
+Conclusion
+Daily aerobic exercise for 12 weeks improved sleep quality and reduced sleep onset latency in older adults, without changing body weight.
+
+References
+1. Smith J, et al. Sleep and aging. J Sleep Res. 2020;29:1-10.

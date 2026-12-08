@@ -1,0 +1,9 @@
+[
+  {"doc_id": "paper", "claim_id": "paper::g0", "claim": "Daily aerobic exercise improved the PSQI sleep score by 3.1 points versus 0.4 points in controls."},
+  {"doc_id": "paper", "claim_id": "paper::g1", "claim": "Sleep onset latency decreased by 12 minutes in the exercise group."},
+  {"doc_id": "paper", "claim_id": "paper::g2", "claim": "Exercise significantly reduced total body weight compared with control."},
+  {"doc_id": "paper", "claim_id": "paper::g3", "claim": "Daytime sleepiness measured by the Epworth score decreased by 1.8 points with exercise."},
+  {"doc_id": "paper", "claim_id": "paper::g4", "claim": "Exercise reduced blood pressure in older adults."},
+  {"doc_id": "paper", "claim_id": "paper::g5", "claim": "94% of randomized participants completed the trial."},
+  {"doc_id": "paper", "claim_id": "paper::g6", "claim": "Participants attended only 40% of scheduled exercise sessions."}
+]

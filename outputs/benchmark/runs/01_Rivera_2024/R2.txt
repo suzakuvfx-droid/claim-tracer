@@ -1,0 +1,19 @@
+exit code: 0  (5.36s)
+--- stdout ---
+labels {'id': 'Participant', 'condition': 'Condition', 'prosocial': 'Prosocial intention (mean of 5 items, 1-7)', 'manip_check': 'Manipulation check: I feel grateful right now (1-7)', 'age': 'Age in years'} {'condition': {0.0: 'control', 1.0: 'gratitude'}}
+[0. 1.]
+GRIM manip gratitude 4.99 n=30 items=1 INCONSISTENT []
+GRIM manip control 3.90 n=30 items=1 consistent [3.9]
+GRIM prosocial gratitude 4.49 n=30 items=5 consistent [4.486666666666666, 4.493333333333333]
+GRIM prosocial control 4.10 n=30 items=5 consistent [4.1]
+nearest achievable means to 4.99 with n=30: 149/30=4.9667, 150/30=5.0000
+manip_check gratitude sum = 150.0 mean = 5.0000
+prosocial diff=0.393 se=0.246 95% CI [-0.099, 0.886] d=0.413
+age-adjusted: b_g=0.354 t=1.401 p=0.1666; b_age=-0.043 p=0.4745
+excluding prosocial=7.0 (n=59): t=1.310 p=0.1953
+n age<18: 1 [{'id': 55.0, 'condition': 'gratitude', 'prosocial': 4.4, 'manip_check': 4.0, 'age': 16.0, 'g': 1}]
+age mean 21.450; rounded 1dp -> 21.4
+power at observed d=0.413, n=30/group: 0.350
+n/group for 80% power at d=0.413: 93.0
+
+--- stderr ---

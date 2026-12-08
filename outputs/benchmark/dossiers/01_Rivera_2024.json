@@ -1,0 +1,848 @@
+{
+ "paper_id": "01_Rivera_2024",
+ "folder": "01_Rivera_2024_Gratitude_Prosocial",
+ "title": "Review of 'A Brief Gratitude Prompt Increases Prosocial Intentions' (Rivera 2024)",
+ "summary": "The paper reports a two-group experiment (N = 60, 30 per condition) in which undergraduates wrote about gratitude or their daily routine. It claims the manipulation raised felt gratitude (t(58) = 4.75, p < .001) and that the gratitude group reported significantly stronger prosocial intentions than controls (t(58) = 1.60, p = .021), concluding that a brief gratitude exercise significantly increases prosocial intentions. Reproduction from the shared SPSS file confirms the sample, descriptives and both t statistics, but the p-value for the primary outcome is .115, not .021, so the headline effect is not statistically significant.",
+ "main_claims": [
+  {
+   "id": "C1",
+   "claim": "The sample comprised 60 participants, 30 per condition, with mean age 21.4 years.",
+   "citations": [
+    {
+     "source": "paper.md",
+     "locator": "p.1",
+     "quote": "Sixty undergraduates (30 per condition)",
+     "valid": true,
+     "quote_verified": true,
+     "location": "paper.md p.1",
+     "note": ""
+    },
+    {
+     "source": "paper.md",
+     "locator": "p.1",
+     "quote": "Participants (N = 60; mean age 21.4 years) were randomly assigned to a gratitude or a control writing task.",
+     "valid": true,
+     "quote_verified": true,
+     "location": "paper.md p.1",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "claim": "The manipulation worked: the gratitude group felt more grateful (M = 4.99, SD = 1.02) than the control group (M = 3.90, SD = 0.76), t(58) = 4.75, p < .001.",
+   "citations": [
+    {
+     "source": "paper.md",
+     "locator": "p.1",
+     "quote": "the gratitude group felt more grateful (M = 4.99, SD = 1.02) than the control group (M = 3.90, SD = 0.76), t(58) = 4.75, p < .001.",
+     "valid": true,
+     "quote_verified": true,
+     "location": "paper.md p.1",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "claim": "Prosocial intention descriptives: gratitude M = 4.49, SD = 1.01; control M = 4.10, SD = 0.90.",
+   "citations": [
+    {
+     "source": "paper.md",
+     "locator": "p.1",
+     "quote": "Prosocial intentions were higher after the gratitude prompt (M = 4.49, SD = 1.01) than after the control task (M = 4.10, SD = 0.90)",
+     "valid": true,
+     "quote_verified": true,
+     "location": "paper.md p.1",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "C4",
+   "claim": "The difference in prosocial intentions between gratitude and control is statistically significant: t(58) = 1.60, p = .021 (two-sided, equal-variance independent-samples t-test).",
+   "citations": [
+    {
+     "source": "paper.md",
+     "locator": "p.1",
+     "quote": "t(58) = 1.60, p = .021, a significant effect.",
+     "valid": true,
+     "quote_verified": true,
+     "location": "paper.md p.1",
+     "note": ""
+    },
+    {
+     "source": "paper.md",
+     "locator": "p.1",
+     "quote": "Groups were compared with independent-samples t-tests (two-sided, equal variances).",
+     "valid": true,
+     "quote_verified": true,
+     "location": "paper.md p.1",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "C5",
+   "claim": "Main conclusion: a two-minute gratitude exercise significantly increased prosocial intentions.",
+   "citations": [
+    {
+     "source": "paper.md",
+     "locator": "p.1",
+     "quote": "A two-minute gratitude exercise significantly increased prosocial intentions.",
+     "valid": true,
+     "quote_verified": true,
+     "location": "paper.md p.1",
+     "note": ""
+    }
+   ]
+  }
+ ],
+ "evidence_check": [
+  {
+   "claim_id": "C1",
+   "verdict": "Supported",
+   "reproduction": "Verified",
+   "reported": "N = 60, 30 per condition, mean age 21.4",
+   "reproduced": "60 rows, 60 unique ids, 30 control / 30 gratitude, no missing values; mean age 21.45",
+   "explanation": "The data file has 60 participants split 30/30. Mean age is 21.45, which is consistent with the reported 21.4 within rounding (it could equally be rounded to 21.5).",
+   "citations": [
+    {
+     "source": "R1",
+     "locator": "",
+     "quote": "age mean 21.45",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R1",
+     "note": ""
+    },
+    {
+     "source": "R1",
+     "locator": "",
+     "quote": "id unique 60",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R1",
+     "note": ""
+    },
+    {
+     "source": "R1",
+     "locator": "",
+     "quote": "gratitude    30",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R1",
+     "note": ""
+    }
+   ],
+   "guards": []
+  },
+  {
+   "claim_id": "C2",
+   "verdict": "Partially supported",
+   "reproduction": "Verified",
+   "reported": "Gratitude M = 4.99, SD = 1.02; control M = 3.90, SD = 0.76; t(58) = 4.75, p < .001",
+   "reproduced": "Gratitude M = 5.00, SD = 1.017; control M = 3.90, SD = 0.759; t = 4.748, p = .00001",
+   "explanation": "The t statistic, p-value, both SDs and the control mean reproduce. The gratitude mean is 5.00 in the data (sum 150 over 30), not 4.99; the reported 4.99 is also impossible for a single integer item with n = 30 (GRIM test: nearest achievable means are 4.9667 and 5.0000). This looks like a typo and does not change the conclusion that the manipulation worked. The negative sign of t in my run only reflects group order (control entered first).",
+   "citations": [
+    {
+     "source": "R1",
+     "locator": "",
+     "quote": "manip_check control vs gratitude t=-4.7478 p=0.00001",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R1",
+     "note": ""
+    },
+    {
+     "source": "R2",
+     "locator": "",
+     "quote": "manip_check gratitude sum = 150.0 mean = 5.0000",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R2",
+     "note": ""
+    },
+    {
+     "source": "R2",
+     "locator": "",
+     "quote": "GRIM manip gratitude 4.99 n=30 items=1 INCONSISTENT []",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R2",
+     "note": ""
+    },
+    {
+     "source": "R2",
+     "locator": "",
+     "quote": "nearest achievable means to 4.99 with n=30: 149/30=4.9667, 150/30=5.0000",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R2",
+     "note": ""
+    },
+    {
+     "source": "paper.md",
+     "locator": "p.1",
+     "quote": "(M = 4.99, SD = 1.02)",
+     "valid": true,
+     "quote_verified": true,
+     "location": "paper.md p.1",
+     "note": ""
+    }
+   ],
+   "guards": []
+  },
+  {
+   "claim_id": "C3",
+   "verdict": "Supported",
+   "reproduction": "Verified",
+   "reported": "Gratitude M = 4.49, SD = 1.01; control M = 4.10, SD = 0.90",
+   "reproduced": "Gratitude M = 4.4933, SD = 1.0058; control M = 4.1000, SD = 0.8956",
+   "explanation": "Group means and SDs for the prosocial composite match the paper within rounding. Both means pass the GRIM test for a mean of five integer items with n = 30.",
+   "citations": [
+    {
+     "source": "R1",
+     "locator": "",
+     "quote": "gratitude     30  4.493333  1.005822  2.8  7.0",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R1",
+     "note": ""
+    },
+    {
+     "source": "R1",
+     "locator": "",
+     "quote": "control       30  4.100000  0.895583  2.6  6.0",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R1",
+     "note": ""
+    },
+    {
+     "source": "R2",
+     "locator": "",
+     "quote": "GRIM prosocial gratitude 4.49 n=30 items=5 consistent",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R2",
+     "note": ""
+    }
+   ],
+   "guards": []
+  },
+  {
+   "claim_id": "C4",
+   "verdict": "Not supported",
+   "reproduction": "Contradicted",
+   "reported": "t(58) = 1.60, p = .021, significant",
+   "reproduced": "t(58) = 1.5997, two-sided p = .1151 (one-sided p = .0575; Welch p = .1152; Mann-Whitney p = .134); difference 0.393, 95% CI [-0.099, 0.886], d = 0.413",
+   "explanation": "Using the paper's stated test (two-sided, equal variances), the t statistic reproduces exactly but the p-value is .115, not .021, so the effect is not significant at .05. A one-sided test does not explain the discrepancy (p = .058, still above .05, and the paper states two-sided). No multiple-testing correction is described, and one would only raise p. A two-sided p of .021 would require t = 2.373. Welch and Mann-Whitney tests agree with the non-significant result, and the 95% CI of the difference includes zero. The statcheck flag is confirmed as a genuine error that changes the significance decision.",
+   "citations": [
+    {
+     "source": "R1",
+     "locator": "",
+     "quote": "prosocial control vs gratitude t=-1.5997 p=0.11510",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R1",
+     "note": ""
+    },
+    {
+     "source": "R1",
+     "locator": "",
+     "quote": "one-sided p=0.05755",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R1",
+     "note": ""
+    },
+    {
+     "source": "R1",
+     "locator": "",
+     "quote": "t needed for p=.021 two-sided: 2.373",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R1",
+     "note": ""
+    },
+    {
+     "source": "R1",
+     "locator": "",
+     "quote": "p for t(58)=1.60 two-sided: 0.1150, one-sided: 0.0575",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R1",
+     "note": ""
+    },
+    {
+     "source": "R2",
+     "locator": "",
+     "quote": "prosocial diff=0.393 se=0.246 95% CI [-0.099, 0.886] d=0.413",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R2",
+     "note": ""
+    },
+    {
+     "source": "paper.md",
+     "locator": "p.1",
+     "quote": "t(58) = 1.60, p = .021, a significant effect.",
+     "valid": true,
+     "quote_verified": true,
+     "location": "paper.md p.1",
+     "note": ""
+    }
+   ],
+   "guards": []
+  },
+  {
+   "claim_id": "C5",
+   "verdict": "Not supported",
+   "reproduction": "Contradicted",
+   "reported": "A two-minute gratitude exercise significantly increased prosocial intentions",
+   "reproduced": "Positive but non-significant difference (p = .115); age-adjusted p = .167; excluding the one ceiling score p = .195; power at observed d = 0.35",
+   "explanation": "The conclusion rests entirely on the significance of the primary test (C4), which does not hold in the shared data. My own robustness checks (not in the paper) do not rescue it: adjusting for age and dropping the single score of 7.0 both give larger p-values. The study has about 35% power for the observed effect size, so the result is inconclusive rather than evidence of no effect; the direction favours gratitude but the claim of a significant increase is not supported.",
+   "citations": [
+    {
+     "source": "R1",
+     "locator": "",
+     "quote": "prosocial control vs gratitude t=-1.5997 p=0.11510",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R1",
+     "note": ""
+    },
+    {
+     "source": "R2",
+     "locator": "",
+     "quote": "age-adjusted: b_g=0.354 t=1.401 p=0.1666",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R2",
+     "note": ""
+    },
+    {
+     "source": "R2",
+     "locator": "",
+     "quote": "excluding prosocial=7.0 (n=59): t=1.310 p=0.1953",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R2",
+     "note": ""
+    },
+    {
+     "source": "R2",
+     "locator": "",
+     "quote": "power at observed d=0.413, n=30/group: 0.350",
+     "valid": true,
+     "quote_verified": true,
+     "location": "analysis run R2",
+     "note": ""
+    },
+    {
+     "source": "paper.md",
+     "locator": "p.1",
+     "quote": "A two-minute gratitude exercise significantly increased prosocial intentions.",
+     "valid": true,
+     "quote_verified": true,
+     "location": "paper.md p.1",
+     "note": ""
+    }
+   ],
+   "guards": []
+  }
+ ],
+ "data_code_check": {
+  "verified": [
+   {
+    "text": "The data file loads and matches the described design: 60 participants, 30 per condition, no missing values.",
+    "citations": [
+     {
+      "source": "R1",
+      "locator": "",
+      "quote": "id unique 60",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R1",
+      "note": ""
+     },
+     {
+      "source": "R1",
+      "locator": "",
+      "quote": "control      30",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R1",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "text": "Variable granularity matches the methods: prosocial scores are multiples of 0.2 (mean of five integer items) and the manipulation check is integer-valued, both within the 1-7 range.",
+    "citations": [
+     {
+      "source": "R1",
+      "locator": "",
+      "quote": "prosocial values*5 integer? True",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R1",
+      "note": ""
+     },
+     {
+      "source": "R1",
+      "locator": "",
+      "quote": "manip integer? True",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R1",
+      "note": ""
+     },
+     {
+      "source": "R1",
+      "locator": "",
+      "quote": "range prosocial 2.6 7.0 manip 3.0 7.0",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R1",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "text": "Manipulation-check t-test reproduces (t = 4.75, p < .001).",
+    "citations": [
+     {
+      "source": "R1",
+      "locator": "",
+      "quote": "manip_check control vs gratitude t=-4.7478 p=0.00001",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R1",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "text": "Prosocial group means, SDs and the t statistic (1.60) reproduce.",
+    "citations": [
+     {
+      "source": "R1",
+      "locator": "",
+      "quote": "prosocial control vs gratitude t=-1.5997 p=0.11510",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R1",
+      "note": ""
+     },
+     {
+      "source": "R1",
+      "locator": "",
+      "quote": "gratitude     30  4.493333  1.005822  2.8  7.0",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R1",
+      "note": ""
+     }
+    ]
+   }
+  ],
+  "failed": [
+   {
+    "text": "The p-value for the primary outcome does not reproduce: reported p = .021, recomputed two-sided p = .115 from the same t(58) = 1.60. The significance decision changes.",
+    "citations": [
+     {
+      "source": "paper.md",
+      "locator": "p.1",
+      "quote": "t(58) = 1.60, p = .021",
+      "valid": true,
+      "quote_verified": true,
+      "location": "paper.md p.1",
+      "note": ""
+     },
+     {
+      "source": "R1",
+      "locator": "",
+      "quote": "prosocial control vs gratitude t=-1.5997 p=0.11510",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R1",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "text": "The manipulation-check mean for the gratitude group does not reproduce: reported 4.99, data give 5.00, and 4.99 is not an achievable mean for an integer item with n = 30.",
+    "citations": [
+     {
+      "source": "paper.md",
+      "locator": "p.1",
+      "quote": "(M = 4.99, SD = 1.02)",
+      "valid": true,
+      "quote_verified": true,
+      "location": "paper.md p.1",
+      "note": ""
+     },
+     {
+      "source": "R2",
+      "locator": "",
+      "quote": "manip_check gratitude sum = 150.0 mean = 5.0000",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R2",
+      "note": ""
+     }
+    ]
+   }
+  ],
+  "could_not_run": [
+   {
+    "text": "The paper says analysis code is in the replication package, but the folder contains only paper.md, README.md and data/experiment.sav. The authors' code could not be read or re-implemented, so the source of the wrong p-value cannot be traced.",
+    "citations": [
+     {
+      "source": "paper.md",
+      "locator": "p.1",
+      "quote": "Data and analysis code are in the replication package (see README.md).",
+      "valid": true,
+      "quote_verified": true,
+      "location": "paper.md p.1",
+      "note": ""
+     },
+     {
+      "source": "README.md",
+      "locator": "L1-L8",
+      "quote": "data/experiment.sav",
+      "valid": true,
+      "quote_verified": true,
+      "location": "README.md L1-L8",
+      "note": ""
+     }
+    ]
+   }
+  ]
+ },
+ "reporting_gaps": {
+  "documented_problems": [
+   {
+    "text": "Wrong p-value for the primary outcome, reported in both the abstract and the results: p = .021 versus a recomputed p = .115 for t(58) = 1.60. The title, abstract and discussion all depend on this value.",
+    "citations": [
+     {
+      "source": "paper.md",
+      "locator": "p.1",
+      "quote": "Participants in the gratitude condition reported stronger prosocial intentions than controls, t(58) = 1.60, p = .021.",
+      "valid": true,
+      "quote_verified": true,
+      "location": "paper.md p.1",
+      "note": ""
+     },
+     {
+      "source": "R1",
+      "locator": "",
+      "quote": "p for t(58)=1.60 two-sided: 0.1150, one-sided: 0.0575",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R1",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "text": "GRIM-inconsistent mean: the manipulation-check mean of 4.99 for the gratitude group cannot arise from 30 integer responses; the data give exactly 5.00.",
+    "citations": [
+     {
+      "source": "R2",
+      "locator": "",
+      "quote": "GRIM manip gratitude 4.99 n=30 items=1 INCONSISTENT []",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R2",
+      "note": ""
+     },
+     {
+      "source": "R2",
+      "locator": "",
+      "quote": "manip_check gratitude sum = 150.0 mean = 5.0000",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R2",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "text": "The replication package is described as containing analysis code, but no code file is present.",
+    "citations": [
+     {
+      "source": "paper.md",
+      "locator": "p.1",
+      "quote": "Data and analysis code are in the replication package (see README.md).",
+      "valid": true,
+      "quote_verified": true,
+      "location": "paper.md p.1",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "text": "One participant in a sample described as undergraduates is aged 16, without comment.",
+    "citations": [
+     {
+      "source": "R2",
+      "locator": "",
+      "quote": "n age<18: 1",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R2",
+      "note": ""
+     },
+     {
+      "source": "paper.md",
+      "locator": "p.1",
+      "quote": "Sixty undergraduates (30 per condition)",
+      "valid": true,
+      "quote_verified": true,
+      "location": "paper.md p.1",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "text": "Groups differ somewhat in age (control 21.9 vs gratitude 21.0, p = .099). This is compatible with chance under randomisation and adjusting for age does not change the conclusion, but baseline balance is not reported.",
+    "citations": [
+     {
+      "source": "R1",
+      "locator": "",
+      "quote": "age control vs gratitude t=1.6766 p=0.09901",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R1",
+      "note": ""
+     },
+     {
+      "source": "R2",
+      "locator": "",
+      "quote": "age-adjusted: b_g=0.354 t=1.401 p=0.1666",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R2",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "text": "The study is underpowered for an effect of the observed size (about 35% power; roughly 93 per group would be needed for 80%), so the non-significant result is inconclusive.",
+    "citations": [
+     {
+      "source": "R2",
+      "locator": "",
+      "quote": "power at observed d=0.413, n=30/group: 0.350",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R2",
+      "note": ""
+     },
+     {
+      "source": "R2",
+      "locator": "",
+      "quote": "n/group for 80% power at d=0.413: 93.0",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R2",
+      "note": ""
+     }
+    ]
+   }
+  ],
+  "missing_information": [
+   {
+    "text": "No effect size or confidence interval is reported for either comparison; the paper gives only means, SDs, t and p.",
+    "citations": [
+     {
+      "source": "paper.md",
+      "locator": "p.1",
+      "quote": "(M = 4.10, SD = 0.90), t(58) = 1.60, p = .021, a significant effect.",
+      "valid": true,
+      "quote_verified": true,
+      "location": "paper.md p.1",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "text": "No power analysis or sample-size justification, preregistration, exclusion criteria or description of the randomisation procedure is given in the methods.",
+    "citations": [
+     {
+      "source": "paper.md",
+      "locator": "p.1",
+      "quote": "Participants (N = 60; mean age 21.4 years) were randomly assigned to a gratitude or a control writing task.",
+      "valid": true,
+      "quote_verified": true,
+      "location": "paper.md p.1",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "text": "Item-level responses for the five prosocial items are not shared (only the composite), so scale reliability cannot be computed or checked.",
+    "citations": [
+     {
+      "source": "R2",
+      "locator": "",
+      "quote": "'prosocial': 'Prosocial intention (mean of 5 items, 1-7)'",
+      "valid": true,
+      "quote_verified": true,
+      "location": "analysis run R2",
+      "note": ""
+     },
+     {
+      "source": "paper.md",
+      "locator": "p.1",
+      "quote": "Prosocial intention was the mean of five items rated from 1 to 7.",
+      "valid": true,
+      "quote_verified": true,
+      "location": "paper.md p.1",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "text": "The discussion describes the exercise as lasting two minutes, but the methods do not state the duration of the writing task.",
+    "citations": [
+     {
+      "source": "paper.md",
+      "locator": "p.1",
+      "quote": "A two-minute gratitude exercise significantly increased prosocial intentions.",
+      "valid": true,
+      "quote_verified": true,
+      "location": "paper.md p.1",
+      "note": ""
+     }
+    ]
+   }
+  ]
+ },
+ "questions_for_authors": [
+  "How was p = .021 obtained for t(58) = 1.60? A two-sided equal-variance t-test on the shared data gives p = .115; please share the analysis code that the paper says is in the replication package.",
+  "Was any analysis other than the stated two-sided, equal-variance t-test used for the primary outcome (one-sided test, covariates, exclusions, a different data version)? If so, please describe it and provide the data it was run on.",
+  "The manipulation-check mean for the gratitude group is reported as 4.99, which is impossible for 30 integer responses; the data give 5.00. Can you confirm this is a typo?",
+  "Participant 55 is recorded as 16 years old in a sample described as undergraduates. Is this a data-entry error, and were any inclusion or exclusion criteria applied?",
+  "Was the sample size of 30 per group planned in advance, and on what expected effect size? With the observed d of about 0.41 the study has roughly 35% power.",
+  "Can you share item-level data for the five prosocial items and report the scale's reliability?"
+ ],
+ "recommendation": {
+  "decision": "Reject",
+  "confidence": "High",
+  "justification": "The main conclusion (C5) rests entirely on the significance of the primary test (C4). Recomputation from the shared data reproduces t(58) = 1.60 but gives a two-sided p of .115 rather than the reported .021, with Welch, Mann-Whitney and the 95% CI [-0.099, 0.886] all agreeing that the effect is not significant. The claim that the gratitude exercise significantly increased prosocial intentions is therefore contradicted by the paper's own data, which is the first criterion that holds. Both central claims were recomputed from the shared data file, so confidence is High despite the missing analysis code.",
+  "criterion": "Reject: the main conclusion is contradicted by the paper's own data or by the reproduction",
+  "central_claims": [
+   "C4",
+   "C5"
+  ],
+  "method": "rubric"
+ },
+ "guards": [],
+ "discarded_citations": [],
+ "citation_stats": {
+  "citations": 59,
+  "valid": 59,
+  "quote_verified": 59,
+  "invalid": 0,
+  "valid_pct": 100.0,
+  "discarded": 0
+ },
+ "statistics_check": [
+  {
+   "source": "paper.md",
+   "page": 1,
+   "test": "t",
+   "quote": "t(58) = 1.60, p = .021",
+   "reported_p": "= .021",
+   "computed_p": 0.115032,
+   "consistent": false,
+   "decision_error": true,
+   "note": ""
+  },
+  {
+   "source": "paper.md",
+   "page": 1,
+   "test": "t",
+   "quote": "t(58) = 4.75, p < .001",
+   "reported_p": "< .001",
+   "computed_p": 1.4e-05,
+   "consistent": true,
+   "decision_error": false,
+   "note": ""
+  },
+  {
+   "source": "paper.md",
+   "page": 1,
+   "test": "t",
+   "quote": "t(58) = 1.60, p = .021",
+   "reported_p": "= .021",
+   "computed_p": 0.115032,
+   "consistent": false,
+   "decision_error": true,
+   "note": ""
+  }
+ ],
+ "agent_recommendation": {
+  "decision": "Reject",
+  "confidence": "High",
+  "justification": "Criterion applied: the main conclusion is contradicted by the paper's own data and by the reproduction. The central claims are C4 (prosocial difference significant, t(58) = 1.60, p = .021) and C5 (a gratitude exercise significantly increased prosocial intentions); recomputing the stated two-sided equal-variance t-test on the shared data gives the same t but p = .115, with a 95% CI for the difference that includes zero. Both central claims were recomputed directly from the shared data, hence high confidence. The data show a positive but inconclusive effect in an underpowered study, so the paper would need to be rewritten around a non-significant result or supported by a larger sample."
+ },
+ "run": {
+  "paper_id": "01_Rivera_2024",
+  "reviewer": "claude-fable-5-2 (Anthropic API, effort=high, adaptive thinking)",
+  "usage": {
+   "api_calls": 6,
+   "input_tokens": 18,
+   "output_tokens": 17080,
+   "cache_write_tokens": 17679,
+   "cache_read_tokens": 34288,
+   "cost_usd": 0.867,
+   "models": {
+    "claude-fable-5-2": 6
+   },
+   "seconds": 152.9
+  },
+  "tool_calls": 5,
+  "analysis_runs": 2,
+  "seconds": 152.9
+ },
+ "tool_calls": [
+  {
+   "tool": "list_files",
+   "args": {},
+   "seconds": 2.9
+  },
+  {
+   "tool": "list_files",
+   "args": {},
+   "seconds": 0.0
+  },
+  {
+   "tool": "read_file",
+   "args": {
+    "path": "paper.md"
+   },
+   "seconds": 0.0
+  },
+  {
+   "tool": "run_python",
+   "args": {
+    "purpose": "Load data, recompute descriptives, t-tests, p-values, GRIM checks",
+    "code": "<2066 chars>"
+   },
+   "seconds": 6.32
+  },
+  {
+   "tool": "run_python",
+   "args": {
+    "purpose": "GRIM test for reported means, CI of difference, robustness (age-adjusted, outlier), sav metadata",
+    "code": "<2174 chars>"
+   },
+   "seconds": 5.36
+  }
+ ]
+}

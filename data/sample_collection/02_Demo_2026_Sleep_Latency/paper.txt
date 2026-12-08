@@ -1,0 +1,14 @@
+Exercise and Sleep Latency in Older Adults: A Secondary Analysis
+(Synthetic example paper written for pipeline testing.)
+
+Abstract
+We re-analysed the trial data of the exercise and sleep study. Daily aerobic exercise did not reduce sleep onset latency compared with health education (difference 1 minute, p = 0.62). PSQI improved by 3.1 points with exercise.
+
+Methods
+We used the shared trial dataset (data/trial_outcomes.csv) and compared sleep onset latency change between the two arms among completers with a two-sided t-test.
+
+Results
+Among completers, sleep onset latency decreased by 12 minutes with exercise and by 11 minutes with health education (difference 1 minute, p = 0.62). The PSQI improvement was 3.1 versus 0.4 points.
+
+Conclusion
+Exercise improves subjective sleep quality but not sleep onset latency.

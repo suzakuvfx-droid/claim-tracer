@@ -1,0 +1,29 @@
+# Competition data must NOT be published (rules 4.c)
+competition_data/
+AI_Robotix_Hackathon_Papers/
+*.pdf
+!docs/**/*.pdf
+
+# Outputs of the competition papers quote those papers: not published. Published: the run details (models,
+# tokens, cost, time; no paper text) and the full output of the synthetic benchmark.
+outputs/*
+!outputs/run_details.json
+!outputs/ab_medium/
+outputs/ab_medium/*
+!outputs/ab_medium/run_details.json
+!outputs/benchmark/
+outputs_*/
+# Video build (frames quote the papers; voice recording is personal)
+video/
+
+# Secrets
+.env
+*.key
+.claude/settings.local.json
+
+# Build / caches
+kaggle_upload/
+models/
+__pycache__/
+.pytest_cache/
+*.pyc

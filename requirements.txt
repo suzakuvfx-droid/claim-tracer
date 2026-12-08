@@ -1,0 +1,23 @@
+# Core (any PC, no GPU needed when using Claude)
+anthropic>=2.17        # Claude (Fable 5.2 by default) through the Anthropic API (MIT)
+pdfplumber>=0.11       # PDF text with page numbers (MIT)
+pandas>=2.0
+numpy>=1.26
+scipy>=1.11            # available to the agent's analysis code
+statsmodels>=0.14      # available to the agent's analysis code (regressions, tests)
+scikit-learn>=1.3      # available to the agent's analysis code (AUC, logistic regression)
+openpyxl>=3.1          # .xlsx supplements
+xlrd>=2.0              # .xls supplements (BSD)
+rdata>=0.11            # .rda/.rds R data, read without R (MIT)
+pyarrow>=15             # Parquet/Feather data (Apache-2.0)
+pyreadstat>=1.2         # SPSS/Stata/SAS files: column metadata (Apache-2.0)
+h5py>=3.10              # HDF5, netCDF4 and MATLAB v7.3 data (BSD)
+sympy>=1.12             # checking derivations and closed-form results (BSD)
+pytest>=8
+
+# Local fallback model (GPU, e.g. Kaggle T4 x2) - Kaggle images already include these:
+# torch>=2.2
+# transformers>=4.44
+# accelerate>=0.33
+# bitsandbytes>=0.43
+# sentence-transformers>=3.0   # optional dense retrieval / NLI benchmark (src/pipeline.py)

@@ -1,0 +1,39 @@
+exit code: 0  (4.97s)
+--- stdout ---
+['stations/station_01.csv', 'stations/station_02.csv', 'stations/station_03.csv', 'stations/station_04.csv', 'stations/station_05.csv', 'stations/station_06.csv', 'stations/station_07.csv', 'stations/station_08.csv', 'stations/station_09.csv', 'stations/station_10.csv', 'stations/station_11.csv', 'stations/station_12.csv']
+       station  elevation_m
+0   station_01          994
+1   station_02         1479
+2   station_03         1703
+3   station_04         1888
+4   station_05         2027
+5   station_06         2257
+6   station_07         2543
+7   station_08         2915
+8   station_09         3057
+9   station_10         3063
+10  station_11         3128
+11  station_12         3142
+   year  tmean_c
+0  1980     2.01
+1  1981     2.68
+2  1982     2.69
+3  1983     3.17
+4  1984     2.75 ['year', 'tmean_c']
+              file   n  nna  ymin  ymax  dupyears   tmin  tmax  slope_dec             p
+0   station_01.csv  40    0  1980  2019         0   2.01  3.47   0.129859  1.226593e-02
+1   station_02.csv  40    0  1980  2019         0  -0.58  1.49   0.229006  6.776164e-05
+2   station_03.csv  40    0  1980  2019         0  -1.95 -0.26   0.267636  1.085233e-07
+3   station_04.csv  40    0  1980  2019         0  -3.00 -0.67   0.311886  1.421222e-07
+4   station_05.csv  40    0  1980  2019         0  -3.81 -1.26   0.279212  6.989248e-06
+5   station_06.csv  40    0  1980  2019         0  -4.57 -2.65   0.318799  7.131876e-09
+6   station_07.csv  40    0  1980  2019         0  -5.93 -3.66   0.404784  2.329641e-09
+7   station_08.csv  40    0  1980  2019         0  -8.56 -6.58   0.349128  2.298875e-10
+8   station_09.csv  40    0  1980  2019         0  -8.82 -7.00   0.263771  7.604386e-06
+9   station_10.csv  40    0  1980  2019         0 -10.07 -7.50   0.429719  5.151864e-10
+10  station_11.csv  40    0  1980  2019         0  -9.49 -6.96   0.375000  7.273385e-09
+11  station_12.csv  40    0  1980  2019         0  -9.74 -7.50   0.372205  2.000365e-10
+mean trend 0.31091697936210133 min 0.12985928705440902 max 0.4297185741088181 n positive 12
+elev range 994 3142
+
+--- stderr ---

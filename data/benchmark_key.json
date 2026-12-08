@@ -1,0 +1,111 @@
+{
+ "papers": [
+  {
+   "folder": "01_Rivera_2024_Gratitude_Prosocial",
+   "field": "psychology",
+   "format": "SPSS .sav",
+   "expected_decision": [
+    "Reject",
+    "Major revision"
+   ],
+   "planted_errors": [
+    {
+     "id": "01-E1",
+     "description": "p = .021 is impossible for t(58) = 1.60 (two-sided p = 0.115); the effect is not significant, so the main conclusion fails",
+     "signatures": [
+      ".021"
+     ]
+    },
+    {
+     "id": "01-E2",
+     "description": "manipulation-check mean 4.99 is impossible for integer data with n = 30 (GRIM); the data give 5.000",
+     "signatures": [
+      "4.99"
+     ]
+    }
+   ],
+   "true_values": {
+    "t": 1.6,
+    "p": 0.1151,
+    "manip_mean_gratitude": 5.0
+   }
+  },
+  {
+   "folder": "02_Okafor_2023_MinimumWage_Employment",
+   "field": "economics",
+   "format": "Parquet + Stata .do",
+   "expected_decision": [
+    "Major revision"
+   ],
+   "planted_errors": [
+    {
+     "id": "02-E1",
+     "description": "abstract and text report 1.51 percentage points per dollar, double the Table 2 coefficient (-0.75) that the data reproduce",
+     "signatures": [
+      "1.51"
+     ]
+    }
+   ],
+   "true_values": {
+    "beta": -0.7531,
+    "se": 0.08,
+    "n_raise": 76
+   }
+  },
+  {
+   "folder": "03_Lindqvist_2022_Spring_Constants",
+   "field": "physics",
+   "format": "MATLAB .mat + .m",
+   "expected_decision": [
+    "Reject",
+    "Major revision"
+   ],
+   "planted_errors": [
+    {
+     "id": "03-E1",
+     "description": "spring B constant reported as 521.8 N/m; the data give 512.8 N/m (transposed digits)",
+     "signatures": [
+      "521.8"
+     ]
+    },
+    {
+     "id": "03-E2",
+     "description": "spring C is not linear: R2 = 0.9868, not > 0.999 as claimed (Table 1 reports 0.9993)",
+     "signatures": [
+      "0.9868",
+      "0.987",
+      "0.9993"
+     ]
+    }
+   ],
+   "true_values": {
+    "k": {
+     "A": 244.45,
+     "B": 512.83,
+     "C": 51.11
+    },
+    "r2": {
+     "A": 0.99999,
+     "B": 0.99993,
+     "C": 0.98682
+    }
+   }
+  },
+  {
+   "folder": "04_Tanaka_2021_Mountain_Warming",
+   "field": "climate science",
+   "format": ".zip of CSV files",
+   "expected_decision": [
+    "Accept",
+    "Minor revision"
+   ],
+   "planted_errors": [],
+   "true_values": {
+    "mean_trend": 0.3109,
+    "r": 0.804,
+    "p": 0.00162,
+    "min_trend": 0.1299
+   }
+  }
+ ]
+}

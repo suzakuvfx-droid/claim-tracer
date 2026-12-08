@@ -1,0 +1,26 @@
+exit code: 0  (4.92s)
+--- stdout ---
+12
+pearson r 0.8040154584679792 p 0.001621692749663796 df 10
+CI95 ConfidenceInterval(low=np.float64(0.4272648585325817), high=np.float64(0.9428580651486143))
+spearman 0.7482517482517484 0.005124081698753054
+r 0.795 t 4.144364755034635 p 0.0019978831891431918
+r 0.8 t 4.21637021355784 p 0.001781839999999996
+r 0.805 t 4.290816792117641 p 0.0015841702331103951
+drop station_01 r 0.685 p 0.0200
+drop station_02 r 0.781 p 0.0046
+drop station_03 r 0.800 p 0.0031
+drop station_04 r 0.821 p 0.0020
+drop station_05 r 0.801 p 0.0031
+drop station_06 r 0.806 p 0.0027
+drop station_07 r 0.831 p 0.0015
+drop station_08 r 0.801 p 0.0030
+drop station_09 r 0.915 p 0.0001
+drop station_10 r 0.784 p 0.0043
+drop station_11 r 0.791 p 0.0038
+drop station_12 r 0.793 p 0.0036
+slope per 1000 m 0.09148642754434425 se 0.02139554267188074
+all individually sig p<.05: 12 max p 0.0122659297460729
+rounded trends [0.13, 0.23, 0.27, 0.31, 0.28, 0.32, 0.4, 0.35, 0.26, 0.43, 0.38, 0.37]
+
+--- stderr ---

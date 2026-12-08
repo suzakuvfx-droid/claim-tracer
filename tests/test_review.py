@@ -1,0 +1,690 @@
+"""Tests for the reviewing agent (no network, no GPU). The Claude loop is tested with a fake client."""
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from src.agent import ClaudeAgent, MockAgent  # noqa: E402
+from src.agent_tools import Toolbox  # noqa: E402
+from src.citations import check_citation, quote_in  # noqa: E402
+from src.collection import load_bundle, load_collection, short_id  # noqa: E402
+from src.config import Config  # noqa: E402
+from src.dossier import normalize_dossier, render_markdown  # noqa: E402
+from src.prompts import DECISION_CRITERIA  # noqa: E402
+from src.review import review_collection  # noqa: E402
+
+COL = ROOT / "data" / "sample_collection"
+P1 = COL / "01_Demo_2026_Exercise_Sleep"
+
+
+@pytest.fixture(scope="module", autouse=True)
+def sample_collection():
+    import make_sample_collection
+
+    make_sample_collection.main()
+
+
+def cfg():
+    return Config().update({"verbose": False, "run_timeout": 20})
+
+
+def test_short_id_and_bundle():
+    assert short_id("01_Meigs_2008_Type_2_Diabetes") == "01_Meigs_2008"
+    b = load_bundle(P1)
+    kinds = {f.rel: f.kind for f in b.files}
+    assert kinds["paper.txt"] == "paper" and kinds["data/trial_outcomes.csv"] == "data"
+    assert b.n_pages == 1 and b.chunks
+    assert len(load_collection(COL)) == 2
+
+
+def test_toolbox_tools_and_sandbox(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-not-a-real-key")
+    tb = Toolbox(load_bundle(P1), cfg())
+    try:
+        listing, err = tb.call("list_files", {})
+        assert not err and "240 data rows" in listing and "psqi_improvement" in listing
+        text, err = tb.call("read_file", {"path": "data/trial_outcomes.csv", "start_line": 1, "num_lines": 2})
+        assert not err and "     1| id,group" in text
+        out, err = tb.call("run_python", {"code": "import os, pandas as pd\n"
+                                                  "print(pd.read_csv('data/trial_outcomes.csv').completed.sum())\n"
+                                                  "print('KEY', os.environ.get('ANTHROPIC_API_KEY'))"})
+        assert not err and "221" in out and "KEY None" in out  # secrets never reach model-written code
+        assert tb.runs["R1"].returncode == 0
+        bad, err = tb.call("read_file", {"path": "../../secret.txt"})
+        assert "not found" in bad.lower()
+        _, err = tb.call("run_python", {"code": ""})
+        assert err  # invalid input is rejected before running
+    finally:
+        tb.cleanup()
+
+
+def test_quote_matching_tolerates_spacing_and_hyphens():
+    assert quote_in("p < 0.001", "difference 2.7 (p<0.001) was")
+    assert quote_in("226 (94 %) completed", "Of the 240, 226 (94%) completed the trial")
+    assert not quote_in("228 completed", "226 (94%) completed the trial")
+
+
+def test_check_citation_variants():
+    b = load_bundle(P1)
+    runs = {"R1": SimpleNamespace(stdout="completers: 221\n", code="print(1)", returncode=0)}
+    ok = check_citation({"source": "paper.txt", "locator": "p.1", "quote": "226 (94%) completed the trial"}, b, runs)
+    assert ok["valid"] and ok["quote_verified"] and ok["location"].startswith("paper.txt p.1")
+    moved = check_citation({"source": "data/trial_outcomes.csv", "locator": "L5", "quote": "id,group,completed"}, b, runs)
+    assert moved["valid"] and moved["quote_verified"] and "L1" in moved["location"] and "corrected" in moved["note"]
+    run = check_citation({"source": "R1", "locator": "", "quote": "221"}, b, runs)
+    assert run["valid"] and run["quote_verified"]
+    fake = check_citation({"source": "data/made_up.csv", "locator": "L1", "quote": "x"}, b, runs)
+    assert not fake["valid"]
+    assert not check_citation({"source": "R9", "locator": "", "quote": ""}, b, runs)["valid"]
+    # an invented quote on a real page / file / run is never evidence
+    invented = check_citation({"source": "paper.txt", "locator": "p.1", "quote": "all 240 participants completed"}, b, runs)
+    assert not invented["valid"] and "quote not found" in invented["note"]
+    assert not check_citation({"source": "data/trial_outcomes.csv", "locator": "L1", "quote": "hazard ratio"}, b, runs)["valid"]
+    assert not check_citation({"source": "R1", "locator": "", "quote": "completers: 226"}, b, runs)["valid"]
+    # the folder name (longer than the paper id) is accepted as a prefix
+    long = check_citation({"source": f"{P1.name}/paper.txt", "locator": "p.1", "quote": "226 (94%) completed"}, b, runs)
+    assert long["valid"] and long["source"] == "paper.txt"
+
+
+def test_quote_cited_to_the_wrong_run_is_moved_to_the_run_that_printed_it():
+    # real case (Parsons 2008): the row was printed by R1 but cited as R2, and was discarded
+    b = load_bundle(P1)
+    runs = {"R1": SimpleNamespace(stdout="BR20P    44    4    0\nBR28P     0    0    1\n", code="print(t)", returncode=0),
+            "R2": SimpleNamespace(stdout="BR28P rows\n850  CDKN2A  Del  BR28P\n", code="print(r)", returncode=0)}
+    moved = check_citation({"source": "R2", "locator": "", "quote": "BR28P    0    0    1"}, b, runs)
+    assert moved["valid"] and moved["quote_verified"] and moved["source"] == "R1"
+    assert "corrected from R2 to R1" in moved["note"]
+    gone = check_citation({"source": "R7", "locator": "", "quote": "BR28P    0    0    1"}, b, runs)
+    assert gone["valid"] and gone["source"] == "R1"  # a run id that does not exist is corrected the same way
+    # a quote printed by no run is still never evidence
+    assert not check_citation({"source": "R2", "locator": "", "quote": "BR28P    9    9    9"}, b, runs)["valid"]
+
+
+def test_run_python_tells_the_model_the_installed_library_versions():
+    # real case (Mathys 2019, R11): DataFrame.applymap no longer exists in pandas 3, the run failed and was redone
+    from importlib.metadata import version
+
+    from src.agent_tools import tool_specs
+    desc = next(s for s in tool_specs() if s["name"] == "run_python")["description"]
+    assert f"pandas {version('pandas')}" in desc and f"numpy {version('numpy')}" in desc
+    assert "DataFrame.map" in desc
+
+
+def test_prompt_says_how_to_cite_a_value_read_from_a_figure():
+    # real case (Mathys 2019): two quotes of labels drawn inside a figure ('2 2') were discarded
+    from src.prompts import system_prompt
+    p = system_prompt(30)
+    assert "inside a figure" in p and "caption" in p
+
+
+def test_quote_matching_keeps_decimal_points():
+    assert not quote_in("OR 1.25", "the OR was 12.5 overall")
+    assert not quote_in("AUC 0.90", "AUC 9.0")
+    assert quote_in("C statistic was 0.900", "The C statistic was 0.900. In model C")
+    long_q = "the mean improvement in the exercise group was 3.1 points versus 0.4 points"
+    assert quote_in(long_q, "the mean improvement in the exercise group was 3.1 points versus 0.4 points")
+    assert not quote_in(long_q, "the mean improvement in the exercise group was 3.1 points versus 0.9 points")
+
+
+def test_readme_is_not_an_analysis_run():
+    b = load_bundle(P1)
+    line = next(x.strip() for x in (P1 / "README.md").read_text(encoding="utf-8").splitlines() if len(x.strip()) > 12)
+    raw = {"main_claims": [{"id": "c1", "claim": "x"}],
+           "evidence_check": [{"claim_id": "C1", "verdict": "Supported", "reproduction": "Verified",
+                               "citations": [{"source": "README.md", "locator": "L1", "quote": line[:60]}]}]}
+    d = normalize_dossier(raw, b, {})
+    assert len(d["evidence_check"]) == 1  # 'c1' and 'C1' are the same claim
+    e = d["evidence_check"][0]
+    assert e["verdict"] == "Supported" and e["reproduction"] == "Impossible to assess"
+
+
+def test_sandbox_blocks_network_programs_and_home(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    (home / ".secrets").mkdir(parents=True)
+    (home / ".secrets" / "key.txt").write_text("TOPSECRET", encoding="utf-8")
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.setenv("HOME", str(home))
+    tb = Toolbox(load_bundle(P1), cfg())
+    code = (
+        "import os, socket, subprocess, pandas as pd\n"
+        "print('rows', len(pd.read_csv('data/trial_outcomes.csv')))\n"
+        "def t(name, fn):\n"
+        "    try:\n        fn(); print(name, 'ALLOWED')\n"
+        "    except PermissionError as e:\n        print(name, 'BLOCKED')\n"
+        "t('net', lambda: socket.create_connection(('example.com', 80), timeout=2))\n"
+        "t('proc', lambda: subprocess.run(['python', '--version']))\n"
+        f"t('home', lambda: print(open(r'{home / '.secrets' / 'key.txt'}').read()))\n")
+    try:
+        out, err = tb.call("run_python", {"code": code})
+        assert not err and "rows 240" in out
+        assert "net BLOCKED" in out and "proc BLOCKED" in out and "home BLOCKED" in out
+        assert "TOPSECRET" not in out
+    finally:
+        tb.cleanup()
+
+
+def test_guards_downgrade_unsupported_verdicts():
+    b = load_bundle(P1)
+    runs = {"R1": SimpleNamespace(stdout="221", code="", returncode=0)}
+    raw = {"summary": "word " * 200,
+           "main_claims": [{"id": "C1", "claim": "226 completed", "citations": []},
+                           {"id": "C2", "claim": "PSQI improved", "citations": []},
+                           {"id": "C3", "claim": "never checked", "citations": []}],
+           "evidence_check": [
+               {"claim_id": "C1", "verdict": "Not supported", "reproduction": "Contradicted",
+                "citations": [{"source": "R1", "locator": "", "quote": "221"}]},
+               {"claim_id": "C2", "verdict": "Supported", "reproduction": "Verified",  # only an invented file cited
+                "citations": [{"source": "data/ghost.csv", "locator": "L2", "quote": "3.1"}]}],
+           "recommendation": {"decision": "major revision", "confidence": "medium", "justification": "x"}}
+    d = normalize_dossier(raw, b, runs)
+    ev = {e["claim_id"]: e for e in d["evidence_check"]}
+    assert ev["C1"]["verdict"] == "Not supported" and ev["C1"]["reproduction"] == "Contradicted"
+    assert ev["C2"]["verdict"] == "Cannot be assessed" and ev["C2"]["reproduction"] == "Impossible to assess"
+    assert ev["C3"]["verdict"] == "Cannot be assessed"  # missing entry is added, not silently dropped
+    assert len(d["summary"].split()) <= 151 and d["citation_stats"]["discarded"] == 1
+    assert d["recommendation"] == {"decision": "Major revision", "confidence": "Medium", "justification": "x"}
+    md = render_markdown(d, {})
+    assert "## 3. Evidence check" in md and "downgraded" in md
+
+
+FINAL = {
+    "title": "Demo", "summary": "The trial claims exercise improves sleep.",
+    "main_claims": [{"id": "C1", "claim": "226 of 240 participants completed the trial.",
+                     "citations": [{"source": "paper.txt", "locator": "p.1", "quote": "226 (94%) completed the trial"}]}],
+    "evidence_check": [{"claim_id": "C1", "verdict": "Not supported", "reproduction": "Contradicted",
+                        "reported": "226 completers", "reproduced": "221 completers",
+                        "explanation": "The data file has 221 rows with completed = 1.",
+                        "citations": [{"source": "R1", "locator": "", "quote": "221"},
+                                      {"source": "paper.txt", "locator": "p.1", "quote": "226 (94%) completed"}]}],
+    "data_code_check": {"verified": [], "failed": [{"text": "Completer count does not match.",
+                                                     "citations": [{"source": "R1", "locator": "", "quote": "221"}]}],
+                        "could_not_run": []},
+    "reporting_gaps": {"documented_problems": [], "missing_information": [{"text": "No CONSORT diagram.", "citations": []}]},
+    "questions_for_authors": ["Why do 5 completers differ?"],
+    "recommendation": {"decision": "Major revision", "confidence": "Medium", "justification": "Count mismatch."},
+}
+COUNT_CODE = "import pandas as pd\nprint(pd.read_csv('data/trial_outcomes.csv').completed.sum())"
+DECISION = {"central_claims": ["C1"], "criterion": DECISION_CRITERIA[1], "confidence": "High",
+            "justification": "C1 is contradicted by the data: 221 completers, not 226."}
+
+
+def test_review_collection_with_mock_agent(tmp_path):
+    agent = MockAgent(cfg(), script=[("run_python", {"code": COUNT_CODE, "purpose": "count completers"})], final=FINAL)
+    details = review_collection(str(COL), str(tmp_path), cfg(), agent=agent)
+    assert details["papers"] == 2
+    d1 = json.loads((tmp_path / "dossiers" / "01_Demo_2026.json").read_text(encoding="utf-8"))
+    assert d1["evidence_check"][0]["reproduction"] == "Contradicted"
+    assert (tmp_path / "runs" / "01_Demo_2026" / "R1.py").exists()
+    md = (tmp_path / "collection_summary.md").read_text(encoding="utf-8")
+    assert "identical file" in md and "01_Demo_2026" in md and "02_Demo_2026" in md
+    assert json.loads((tmp_path / "run_details.json").read_text())["versions"]["pandas"]
+
+
+def test_reused_dossier_is_re_verified_with_the_current_guards_for_free(tmp_path, monkeypatch):
+    # a fix to the verifier must reach dossiers that were already paid for, without a new request
+    import src.dossier as dossier_mod
+    from src.citations import check_citation as current
+
+    final = json.loads(json.dumps(FINAL))
+    final["evidence_check"][0]["citations"].append({"source": "R2", "locator": "", "quote": "221"})  # wrong run id
+
+    def old_checker(cit, bundle, runs):  # the verifier before the fix: a quote cited to the wrong run was discarded
+        out = current(cit, bundle, runs)
+        if "run corrected" in out["note"]:
+            out.update(valid=False, quote_verified=False, note="quote not found in the code or output of run R2")
+        return out
+
+    monkeypatch.setattr(dossier_mod, "check_citation", old_checker)
+    review_collection(str(COL), str(tmp_path), cfg(),
+                      agent=MockAgent(cfg(), script=[("run_python", {"code": COUNT_CODE})], final=final))
+    path = tmp_path / "dossiers" / "01_Demo_2026.json"
+    before = json.loads(path.read_text(encoding="utf-8"))
+    assert before["citation_stats"]["discarded"] == 1
+    monkeypatch.setattr(dossier_mod, "check_citation", current)
+
+    class MustNotReview(MockAgent):
+        def review(self, *a, **k):
+            raise AssertionError("re-verifying a saved answer must not call the model")
+
+    details = review_collection(str(COL), str(tmp_path), cfg(), agent=MustNotReview(cfg(), script=[], final=final))
+    assert "01_Demo_2026" in details["reused_papers"]
+    after = json.loads(path.read_text(encoding="utf-8"))
+    assert after["citation_stats"]["discarded"] == 0
+    assert any(c["source"] == "R1" and "run corrected from R2 to R1" in c["note"]
+               for c in after["evidence_check"][0]["citations"])
+    assert after["tool_calls"] == before["tool_calls"] and after["run"]["usage"] == before["run"]["usage"]
+
+
+def test_resume_never_pays_twice_and_total_cap(tmp_path):
+    from src.usage import price_for
+
+    agent = MockAgent(cfg(), script=[("run_python", {"code": COUNT_CODE})], final=FINAL)
+    review_collection(str(COL), str(tmp_path), cfg(), agent=agent)
+
+    class MustNotReview(MockAgent):
+        def review(self, *a, **k):
+            raise AssertionError("a finished paper was reviewed (and paid) again")
+
+    details = review_collection(str(COL), str(tmp_path), cfg(), agent=MustNotReview(cfg(), script=[], final=FINAL))
+    assert sorted(details["reused_papers"]) == ["01_Demo_2026", "02_Demo_2026"] and details["papers"] == 2
+    capped = review_collection(str(COL), str(tmp_path / "capped"),
+                               cfg().update({"max_cost_total": 0.0}), agent=MustNotReview(cfg(), script=[], final=FINAL))
+    assert capped["not_started"] == ["01_Demo_2026", "02_Demo_2026"] and capped["papers"] == 0
+    assert price_for("claude-future-model")["output"] == 40.0  # unknown Claude models are never counted as free
+
+
+# ------------------------------------------------------------------ Claude loop with a fake client
+def _blk(**kw):
+    return SimpleNamespace(**kw)
+
+
+def _msg(stop, content):
+    usage = SimpleNamespace(input_tokens=1000, output_tokens=200, cache_creation_input_tokens=500,
+                            cache_read_input_tokens=3000)
+    return SimpleNamespace(stop_reason=stop, content=content, usage=usage, model="claude-opus-5-5")
+
+
+class _Stream:
+    def __init__(self, msg):
+        self.msg = msg
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def get_final_message(self):
+        return self.msg
+
+
+class _FakeMessages:
+    def __init__(self, script):
+        self.script, self.calls = list(script), []
+
+    def stream(self, **kw):
+        self.calls.append(json.loads(json.dumps(kw, default=lambda o: "<obj>")))
+        nxt = self.script.pop(0)
+        if isinstance(nxt, Exception):  # e.g. ValueError = streamed tool input that is not valid JSON
+            raise nxt
+        return _Stream(nxt)
+
+
+def _system_notes_well_placed(messages) -> bool:
+    """API rule: a system note follows a user turn and is last or followed by an assistant turn."""
+    for i, m in enumerate(messages):
+        if m["role"] == "system":
+            if i == 0 or messages[i - 1]["role"] != "user":
+                return False
+            if i + 1 < len(messages) and messages[i + 1]["role"] != "assistant":
+                return False
+    return True
+
+
+def test_fold_system_notes():
+    from src.agent import _fold_system_notes
+
+    msgs = [{"role": "user", "content": "task"}, {"role": "assistant", "content": "a"},
+            {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t", "content": "x"}]},
+            {"role": "system", "content": "budget low"}]
+    _fold_system_notes(msgs)
+    assert [m["role"] for m in msgs] == ["user", "assistant", "user"]
+    assert msgs[-1]["content"][0]["type"] == "tool_result" and "budget low" in msgs[-1]["content"][-1]["text"]
+
+
+def test_claude_loop_retries_malformed_tool_json_with_a_system_note(tmp_path, monkeypatch):
+    pytest.importorskip("anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-not-a-real-key")
+    script = [ValueError("bad partial json"),
+              _msg("end_turn", [_blk(type="text", text="DONE")]),
+              ValueError("bad partial json"),
+              _msg("end_turn", [_blk(type="text", text=json.dumps(FINAL))])]
+    fake = _FakeMessages(script)
+    agent = ClaudeAgent(cfg())
+    agent.client = SimpleNamespace(messages=fake, beta=SimpleNamespace(messages=fake))
+    review_collection(str(COL), str(tmp_path), cfg(), agent=agent, only=["01"])
+    assert fake.calls[1]["messages"][-1]["role"] == "system"
+    assert all(_system_notes_well_placed(c["messages"]) for c in fake.calls)
+    d = json.loads((tmp_path / "dossiers" / "01_Demo_2026.json").read_text(encoding="utf-8"))
+    assert not d.get("error")
+
+
+def test_claude_agent_loop_with_fake_client(tmp_path, monkeypatch):
+    pytest.importorskip("anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-not-a-real-key")
+    script = [
+        _msg("tool_use", [_blk(type="thinking", thinking=""),
+                          _blk(type="tool_use", id="tu1", name="run_python", input={"code": COUNT_CODE})]),
+        _msg("end_turn", [_blk(type="text", text="DONE: C1 contradicted (221 vs 226).")]),
+        _msg("end_turn", [_blk(type="text", text=json.dumps(FINAL))]),
+        _msg("end_turn", [_blk(type="text", text=json.dumps(DECISION))]),
+        _msg("end_turn", [_blk(type="text", text=json.dumps({"overview": "ok"}))]),
+    ]
+    fake = _FakeMessages(script)
+    agent = ClaudeAgent(cfg())
+    agent.client = SimpleNamespace(messages=fake, beta=SimpleNamespace(messages=fake))
+    details = review_collection(str(COL), str(tmp_path), cfg(), agent=agent, only=["01"])
+    first, last = fake.calls[0], fake.calls[-1]
+    assert first["model"] == cfg().claude_model and first["thinking"] == {"type": "adaptive"}
+    assert first["fallbacks"] == "default" and "server-side-fallback-2026-07-01" in first["betas"]
+    assert first["cache_control"] == {"type": "ephemeral"}
+    assert all(t.get("eager_input_streaming") for t in first["tools"])
+    # same request shape in every turn (prompt cache kept): the dossier schema travels in the final message
+    final = fake.calls[2]  # calls[3] = rubric decision, calls[4] = collection summary (separate requests)
+    assert "format" not in first["output_config"] and "format" not in final["output_config"]
+    assert "JSON schema" in json.dumps(final["messages"][-1]) and final["tools"] == first["tools"]
+    assert "Decision rubric" in json.dumps(final["messages"][-1])  # the investigating agent sees the rubric too
+    decision = fake.calls[3]  # one short request, no tools, API-enforced schema with the rubric's criteria
+    assert "tools" not in decision and decision["output_config"]["format"]["type"] == "json_schema"
+    assert decision["max_tokens"] == cfg().decision_max_tokens < first["max_tokens"]  # bounded cost
+    assert "criterion" in decision["output_config"]["format"]["schema"]["properties"]
+    assert "Decision rubric" in decision["system"] and "C1" in decision["messages"][0]["content"]
+    assert last["output_config"]["format"]["type"] == "json_schema" and "tools" not in last and len(fake.calls) == 5
+    tool_result = fake.calls[1]["messages"][2]["content"][0]
+    assert tool_result["type"] == "tool_result" and "221" in tool_result["content"]
+    d = json.loads((tmp_path / "dossiers" / "01_Demo_2026.json").read_text(encoding="utf-8"))
+    assert d["evidence_check"][0]["reproduction"] == "Contradicted" and not d.get("error")
+    assert d["recommendation"]["method"] == "rubric" and d["recommendation"]["criterion"] == DECISION["criterion"]
+    assert d["agent_recommendation"]["decision"] == "Major revision"
+    assert details["total"]["cost_usd"] > 0
+
+
+def test_claude_needs_its_own_api_key(monkeypatch):
+    pytest.importorskip("anthropic")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "some-other-apps-token")  # e.g. set by a desktop app
+    with pytest.raises(SystemExit, match="ANTHROPIC_API_KEY is not set"):
+        ClaudeAgent(cfg())
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-not-a-real-key")
+    agent = ClaudeAgent(cfg())
+    assert agent.client.api_key == "sk-test-not-a-real-key" and agent.client.auth_token is None
+
+
+class AuthenticationError(Exception):  # same name as the anthropic SDK's 401 error
+    pass
+
+
+def test_bad_credentials_stop_the_whole_run(tmp_path, monkeypatch):
+    pytest.importorskip("anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-not-a-real-key")
+    fake = _FakeMessages([AuthenticationError("401 Invalid bearer token")])
+    agent = ClaudeAgent(cfg())
+    agent.client = SimpleNamespace(messages=fake, beta=SimpleNamespace(messages=fake))
+    with pytest.raises(SystemExit, match="run stopped"):
+        review_collection(str(COL), str(tmp_path), cfg(), agent=agent)
+    assert len(fake.calls) == 1  # no second paper, no collection summary
+    assert not (tmp_path / "dossiers").exists() and not (tmp_path / "collection_summary.md").exists()
+
+
+class _GrammarError(Exception):  # stands in for anthropic.BadRequestError
+    pass
+
+
+def test_grammar_too_large_falls_back_to_schema_in_text(tmp_path, monkeypatch):
+    pytest.importorskip("anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-not-a-real-key")
+    fake = _FakeMessages([_GrammarError("400 The compiled grammar is too large, which would cause performance "
+                                        "issues. Simplify your tool schemas or reduce the number of strict tools."),
+                          _msg("end_turn", [_blk(type="text", text=json.dumps({"overview": "ok"}))])])
+    agent = ClaudeAgent(cfg())
+    agent.client = SimpleNamespace(messages=fake, beta=SimpleNamespace(messages=fake))
+    agent.anthropic = SimpleNamespace(BadRequestError=_GrammarError)
+    from src.usage import Usage
+    out = agent.complete_json("sys", "summarise", {"type": "object"}, Usage())
+    assert out == {"overview": "ok"} and agent.json_format is False
+    assert "format" in fake.calls[0]["output_config"] and "format" not in fake.calls[1]["output_config"]
+    assert fake.calls[1]["messages"][-1]["role"] == "system" and "JSON schema" in fake.calls[1]["messages"][-1]["content"]
+
+
+# ------------------------------------------------------------------ money safety
+def _paid_usage(usage, output_tokens=50_000):  # ~ $2 at Fable 5.2 prices
+    usage.add("claude-fable-5-2", SimpleNamespace(input_tokens=1000, output_tokens=output_tokens,
+                                                  cache_creation_input_tokens=0, cache_read_input_tokens=0))
+
+
+class _PaidMock(MockAgent):
+    name = "claude"  # counted against the budget like the real reviewer
+
+    def __init__(self, *a, fail=False, **k):
+        super().__init__(*a, **k)
+        self.fail, self.reviewed = fail, []
+
+    def describe(self):
+        return "paid mock"
+
+    def review(self, bundle, toolbox, usage):
+        self.reviewed.append(bundle.paper_id)
+        _paid_usage(usage)
+        if self.fail:
+            raise RuntimeError("same bug in every paper")
+        return super().review(bundle, toolbox, usage)
+
+
+def test_a_failed_paper_stops_the_run_and_every_cent_is_in_the_ledger(tmp_path):
+    from src.review import ledger_total
+
+    agent = _PaidMock(cfg(), final=FINAL, fail=True)
+    details = review_collection(str(COL), str(tmp_path), cfg(), agent=agent)
+    assert agent.reviewed == ["01_Demo_2026"] and details["not_started"] == ["02_Demo_2026"]
+    assert "failed" in details["not_started_reason"]
+    assert 1.9 < ledger_total(tmp_path) < 2.2  # the failed paper's cost is recorded
+    # a later run counts what was already spent: with $2 spent of a $4 budget, a $2.50-cap paper never starts
+    again = _PaidMock(cfg(), final=FINAL)
+    details = review_collection(str(COL), str(tmp_path), cfg().update({"budget_usd": 4.0, "max_cost_per_paper": 2.5}),
+                                agent=again)
+    assert again.reviewed == [] and "budget_usd" in details["not_started_reason"]
+
+
+class _CostlyMock(_PaidMock):
+    def review(self, bundle, toolbox, usage):
+        self.reviewed.append(bundle.paper_id)
+        _paid_usage(usage, output_tokens=300_000)  # ~ $12 per paper
+        return MockAgent.review(self, bundle, toolbox, usage)
+
+
+def test_default_caps_scale_with_the_collection_so_no_paper_is_left_out(tmp_path):
+    # judges may run many papers: the defaults must never stop a run for budget, only the per-paper cap applies
+    from src.review import ledger_total
+
+    assert Config().budget_usd < 0 and Config().max_cost_total < 0  # auto
+    agent = _CostlyMock(cfg(), final=FINAL)
+    details = review_collection(str(COL), str(tmp_path), cfg().update({"max_cost_per_paper": 15.0}), agent=agent)
+    assert agent.reviewed == ["01_Demo_2026", "02_Demo_2026"] and not details.get("not_started")
+    assert 23 < ledger_total(tmp_path) < 26
+    # an explicit budget is still a hard limit (the owner's own runs)
+    capped = _CostlyMock(cfg(), final=FINAL)
+    details = review_collection(str(COL), str(tmp_path / "own"),
+                                cfg().update({"max_cost_per_paper": 15.0, "budget_usd": 20.0}), agent=capped)
+    assert capped.reviewed == ["01_Demo_2026"] and details["not_started"] == ["02_Demo_2026"]
+
+
+def test_parallel_papers_review_every_paper_and_record_every_cent(tmp_path):
+    from src.review import ledger_total
+
+    agent = _PaidMock(cfg(), final=FINAL)
+    details = review_collection(str(COL), str(tmp_path), cfg().update({"parallel_papers": 2}), agent=agent)
+    assert sorted(agent.reviewed) == ["01_Demo_2026", "02_Demo_2026"] and details["papers"] == 2
+    lines = (tmp_path / "spend_ledger.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len([l for l in lines if "01_Demo" in l or "02_Demo" in l]) >= 2 and 3.8 < ledger_total(tmp_path) < 4.4
+
+
+def test_markdown_bug_never_loses_a_paid_dossier(tmp_path, monkeypatch):
+    import src.review as rv
+
+    def broken(*a, **k):
+        raise KeyError("render bug")
+
+    monkeypatch.setattr(rv, "render_markdown", broken)
+    review_collection(str(COL), str(tmp_path), cfg(), agent=_PaidMock(cfg(), final=FINAL), only=["01"])
+    md = (tmp_path / "dossiers" / "01_Demo_2026.md").read_text(encoding="utf-8")
+    assert "rendering failed" in md and '"evidence_check"' in md
+    assert (tmp_path / "dossiers" / "01_Demo_2026.raw.json").exists()
+    again = _PaidMock(cfg(), final=FINAL)
+    review_collection(str(COL), str(tmp_path), cfg(), agent=again, only=["01"])
+    assert again.reviewed == []  # reused, not paid again
+
+
+@pytest.mark.parametrize("raw", [
+    {}, [], None, "oops", {"main_claims": "C1", "evidence_check": ["x"], "questions_for_authors": "q1"},
+    {"data_code_check": ["a"], "reporting_gaps": "none", "recommendation": "Accept"},
+    {"main_claims": [{"id": 1, "claim": 2, "citations": [{"source": 5, "locator": None, "quote": 3}]}]},
+    {"evidence_check": [{"verdict": "Yes", "reproduction": "ok", "citations": ["paper.txt p.1"]}]},
+    {"data_code_check": {"verified": ["plain"], "failed": None, "could_not_run": {}}, "title": None, "summary": None},
+])
+def test_malformed_model_json_never_crashes_post_processing(raw):
+    d = normalize_dossier(raw, load_bundle(P1), {})
+    render_markdown(d, {}, {"paper_id": "x", "usage": {}})
+    assert len(d["main_claims"]) <= 1  # a string is never split into one claim per character
+
+
+# ------------------------------------------------------------------ rubric decision
+def _dossier(repro: dict) -> dict:
+    """Minimal normalized dossier: claim id -> reproduction status."""
+    return {"paper_id": "01_X", "title": "X", "summary": "s",
+            "main_claims": [{"id": c, "claim": f"claim {c}", "citations": []} for c in repro],
+            "evidence_check": [{"claim_id": c, "verdict": "Partially supported", "reproduction": r, "reported": "",
+                                "reproduced": "", "explanation": "e", "citations": []} for c, r in repro.items()],
+            "data_code_check": {"verified": [], "failed": [], "could_not_run": []},
+            "reporting_gaps": {"documented_problems": [], "missing_information": []},
+            "questions_for_authors": [], "guards": [], "discarded_citations": [],
+            "citation_stats": {"citations": 0, "valid": 0, "quote_verified": 0, "invalid": 0, "valid_pct": 0,
+                               "discarded": 0},
+            "recommendation": {"decision": "Minor revision", "confidence": "Medium", "justification": "agent"}}
+
+
+def test_rubric_decision_comes_from_the_criterion_and_confidence_from_the_evidence():
+    from src.decision import apply_decision
+
+    d = _dossier({"C1": "Verified", "C2": "Impossible to assess", "C3": "Contradicted"})
+    assert apply_decision(d, {"central_claims": ["C1", "C2"], "criterion": DECISION_CRITERIA[2],
+                              "confidence": "High", "justification": "C2's test is not identified."})
+    rec = d["recommendation"]
+    assert rec["decision"] == "Major revision" and rec["criterion"] == DECISION_CRITERIA[2]
+    assert rec["confidence"] == "Medium"  # one central claim could not be recomputed: never High
+    assert rec["central_claims"] == ["C1", "C2"] and rec["method"] == "rubric"
+    assert d["agent_recommendation"] == {"decision": "Minor revision", "confidence": "Medium", "justification": "agent"}
+
+    d = _dossier({"C1": "Impossible to assess", "C2": "Verified"})
+    apply_decision(d, {"central_claims": ["C1"], "criterion": "minor revision", "confidence": "High",
+                       "justification": "j"})  # loose wording is mapped to the rubric's own criterion
+    assert d["recommendation"]["decision"] == "Minor revision" and d["recommendation"]["confidence"] == "Low"
+    assert d["recommendation"]["criterion"].startswith("Minor revision:")
+
+    d = _dossier({"C1": "Verified", "C2": "Contradicted"})
+    apply_decision(d, {"central_claims": ["C9"], "criterion": DECISION_CRITERIA[-2], "confidence": "High",
+                       "justification": "j"})  # unknown ids: every claim counts as central
+    assert d["recommendation"]["central_claims"] == ["C1", "C2"] and d["recommendation"]["confidence"] == "High"
+
+
+def test_rubric_decision_with_no_valid_criterion_keeps_the_agents_recommendation():
+    from src.decision import apply_decision
+
+    d = _dossier({"C1": "Verified"})
+    assert not apply_decision(d, {"criterion": "looks fine to me", "confidence": "High", "justification": "j"})
+    assert d["recommendation"]["decision"] == "Minor revision" and "method" not in d["recommendation"]
+    assert not apply_decision(d, "oops") and not apply_decision(d, None)
+
+
+class _JudgingMock(_PaidMock):
+    """Paid mock that also answers the rubric decision and the collection summary."""
+
+    def __init__(self, *a, decision=None, no_review=False, **k):
+        super().__init__(*a, **k)
+        self.decision, self.decided, self.no_review = decision or DECISION, [], no_review
+
+    def review(self, bundle, toolbox, usage):
+        if self.no_review:
+            raise AssertionError("a finished paper was investigated (and paid) again")
+        return super().review(bundle, toolbox, usage)
+
+    def complete_json(self, system, user, schema, usage, max_tokens=None):
+        _paid_usage(usage, 5000)  # ~ $0.20
+        if "criterion" in schema.get("properties", {}):
+            self.decided.append(user)
+            return json.loads(json.dumps(self.decision))
+        return {"overview": "ok"}
+
+
+def test_decision_step_runs_after_each_review_and_is_paid_and_rendered(tmp_path):
+    from src.review import ledger_total
+
+    agent = _JudgingMock(cfg(), script=[("run_python", {"code": COUNT_CODE, "purpose": "count"})], final=FINAL)
+    review_collection(str(COL), str(tmp_path), cfg(), agent=agent, only=["01"])
+    d = json.loads((tmp_path / "dossiers" / "01_Demo_2026.json").read_text(encoding="utf-8"))
+    rec = d["recommendation"]
+    assert rec["method"] == "rubric" and rec["decision"] == "Major revision" and rec["confidence"] == "High"
+    assert len(agent.decided) == 1 and "Decision rubric" not in agent.decided[0]  # rubric is in the system prompt
+    md = (tmp_path / "dossiers" / "01_Demo_2026.md").read_text(encoding="utf-8")
+    assert DECISION_CRITERIA[1] in md and "Investigating agent's own recommendation" in md
+    assert 2.1 < ledger_total(tmp_path) < 2.6  # review ~$2 + decision ~$0.2 + summary ~$0.2
+
+
+def test_reused_dossier_gets_the_rubric_decision_without_a_new_investigation(tmp_path):
+    from src.review import ledger_total
+
+    first = _JudgingMock(cfg(), script=[("run_python", {"code": COUNT_CODE, "purpose": "count"})], final=FINAL)
+    review_collection(str(COL), str(tmp_path), cfg().update({"decision_step": False}), agent=first, only=["01"])
+    assert first.decided == []
+    d = json.loads((tmp_path / "dossiers" / "01_Demo_2026.json").read_text(encoding="utf-8"))
+    assert "method" not in d["recommendation"]
+    spent = ledger_total(tmp_path)
+
+    again = _JudgingMock(cfg(), final=FINAL, no_review=True)
+    details = review_collection(str(COL), str(tmp_path), cfg(), agent=again, only=["01"])
+    assert len(again.decided) == 1 and details["reused_papers"] == ["01_Demo_2026"]
+    d = json.loads((tmp_path / "dossiers" / "01_Demo_2026.json").read_text(encoding="utf-8"))
+    assert d["recommendation"]["method"] == "rubric" and d["tool_calls"]  # tool log kept on rewrite
+    assert d["run"]["decision_usage"]["cost_usd"] > 0
+    md = (tmp_path / "dossiers" / "01_Demo_2026.md").read_text(encoding="utf-8")
+    assert "Appendix A" in md and "read_csv" in md and "_No analysis was run._" not in md  # runs reloaded from disk
+    assert ledger_total(tmp_path) > spent
+    lines = (tmp_path / "spend_ledger.jsonl").read_text(encoding="utf-8").splitlines()
+    assert any(json.loads(x)["what"] == "01_Demo_2026 decision" for x in lines)
+
+    third = _JudgingMock(cfg(), final=FINAL, no_review=True)
+    review_collection(str(COL), str(tmp_path), cfg(), agent=third, only=["01"])
+    assert third.decided == []  # already decided with the rubric: nothing is paid again
+
+
+def test_decision_only_step_respects_the_budget(tmp_path):
+    first = _JudgingMock(cfg(), script=[("run_python", {"code": COUNT_CODE})], final=FINAL)
+    review_collection(str(COL), str(tmp_path), cfg().update({"decision_step": False}), agent=first, only=["01"])
+    again = _JudgingMock(cfg(), final=FINAL, no_review=True)
+    review_collection(str(COL), str(tmp_path), cfg().update({"budget_usd": 2.2}), agent=again, only=["01"])
+    assert again.decided == []  # less than $0.50 left: the agent's recommendation is kept
+    d = json.loads((tmp_path / "dossiers" / "01_Demo_2026.json").read_text(encoding="utf-8"))
+    assert "method" not in d["recommendation"]
+
+
+def test_saved_runs_load_back_identically(tmp_path):
+    from src.agent_tools import Run
+    from src.review import _load_runs, _save_runs
+
+    runs = {"R1": Run("R1", "count", "print(1)\nprint('--- stderr ---')", "1\n--- stderr ---\n", "", 0, 0.5),
+            "R2": Run("R2", "", "x", "", "Traceback\nboom", 1, 12.0),
+            "R10": Run("R10", "tenth", "y", "out", "", 0, 1.0)}
+    _save_runs(runs, tmp_path / "r")
+    back = _load_runs(tmp_path / "r")
+    assert list(back) == ["R1", "R2", "R10"]
+    for rid, r in runs.items():
+        b = back[rid]
+        assert (b.run_id, b.purpose, b.code, b.stdout, b.stderr, b.returncode, b.seconds) == \
+               (r.run_id, r.purpose, r.code, r.stdout, r.stderr, r.returncode, r.seconds), rid
+
+
+def test_spend_banner_states_the_real_limit_of_the_run(tmp_path, capsys):
+    # the banner once said "this run at most $2.50" with budget_usd=2: the budget, not the run cap, was the limit
+    loud = cfg().update({"verbose": True, "budget_usd": 2.0, "max_cost_per_paper": 1.5})
+    review_collection(str(COL), str(tmp_path), loud, agent=_PaidMock(cfg(), final=FINAL), only=["01"])
+    banner = next(x for x in capsys.readouterr().out.splitlines() if x.startswith("Spend:"))
+    assert "this run at most $2.00" in banner and "$2.50" not in banner
+    # without a budget the run cap is the limit: $1.50 per paper + $1 for the collection summary
+    review_collection(str(COL), str(tmp_path / "nobudget"), loud.update({"budget_usd": -1.0}),
+                      agent=_PaidMock(cfg(), final=FINAL), only=["01"])
+    banner = next(x for x in capsys.readouterr().out.splitlines() if x.startswith("Spend:"))
+    assert "this run at most $2.50" in banner

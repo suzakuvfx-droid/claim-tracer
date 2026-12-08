@@ -1,0 +1,233 @@
+{
+ "reviewer": "claude-fable-5-2 (Anthropic API, effort=high, adaptive thinking)",
+ "papers": 5,
+ "reused_papers": [
+  "01_Meigs_2008",
+  "02_Cohen_2018",
+  "03_Strittmatter_1993",
+  "04_Parsons_2008",
+  "05_Mathys_2019"
+ ],
+ "not_started": [],
+ "not_started_reason": null,
+ "spent_all_runs_usd": 16.773,
+ "config": {
+  "claude_model": "claude-fable-5-2",
+  "claude_effort": "high",
+  "claude_fallbacks": true,
+  "claude_send_pdf": true,
+  "claude_structured_final": false,
+  "decision_step": true,
+  "agent_max_turns": 30,
+  "max_cost_per_paper": 5.0,
+  "max_cost_total": 30.0,
+  "budget_usd": 20.0,
+  "stop_after_failed_paper": true,
+  "resume": true,
+  "run_timeout": 180,
+  "dossier_language": "English",
+  "review_llm": "claude",
+  "llm_model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ "per_paper": [
+  {
+   "paper_id": "01_Meigs_2008",
+   "reviewer": "claude-fable-5-2 (Anthropic API, effort=high, adaptive thinking)",
+   "usage": {
+    "api_calls": 7,
+    "input_tokens": 20,
+    "output_tokens": 31348,
+    "cache_write_tokens": 94993,
+    "cache_read_tokens": 313153,
+    "cost_usd": 2.2666,
+    "models": {
+     "claude-fable-5-2": 7
+    },
+    "seconds": 277.6
+   },
+   "tool_calls": 20,
+   "analysis_runs": 4,
+   "seconds": 277.6,
+   "reused": true,
+   "decision_usage": {
+    "api_calls": 1,
+    "input_tokens": 4,
+    "output_tokens": 948,
+    "cache_write_tokens": 6504,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.103,
+    "models": {
+     "claude-fable-5-2": 1
+    },
+    "seconds": 10.8
+   }
+  },
+  {
+   "paper_id": "02_Cohen_2018",
+   "reviewer": "claude-fable-5-2 (Anthropic API, effort=high, adaptive thinking)",
+   "usage": {
+    "api_calls": 12,
+    "input_tokens": 30,
+    "output_tokens": 37816,
+    "cache_write_tokens": 96440,
+    "cache_read_tokens": 506106,
+    "cost_usd": 2.5785,
+    "models": {
+     "claude-fable-5-2": 12
+    },
+    "seconds": 348.7
+   },
+   "tool_calls": 17,
+   "analysis_runs": 9,
+   "seconds": 348.7,
+   "reused": true,
+   "decision_usage": {
+    "api_calls": 1,
+    "input_tokens": 4,
+    "output_tokens": 1372,
+    "cache_write_tokens": 6360,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.1185,
+    "models": {
+     "claude-fable-5-2": 1
+    },
+    "seconds": 13.9
+   }
+  },
+  {
+   "paper_id": "03_Strittmatter_1993",
+   "reviewer": "claude-fable-5-2 (Anthropic API, effort=high, adaptive thinking)",
+   "usage": {
+    "api_calls": 5,
+    "input_tokens": 16,
+    "output_tokens": 16324,
+    "cache_write_tokens": 49518,
+    "cache_read_tokens": 97798,
+    "cost_usd": 1.1679,
+    "models": {
+     "claude-fable-5-2": 5
+    },
+    "seconds": 145.4
+   },
+   "tool_calls": 10,
+   "analysis_runs": 1,
+   "seconds": 145.4,
+   "reused": true,
+   "decision_usage": {
+    "api_calls": 1,
+    "input_tokens": 4,
+    "output_tokens": 1113,
+    "cache_write_tokens": 4932,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.0939,
+    "models": {
+     "claude-fable-5-2": 1
+    },
+    "seconds": 12.2
+   }
+  },
+  {
+   "paper_id": "04_Parsons_2008",
+   "reviewer": "claude-fable-5-2 (Anthropic API, effort=high, adaptive thinking)",
+   "usage": {
+    "api_calls": 9,
+    "input_tokens": 24,
+    "output_tokens": 41616,
+    "cache_write_tokens": 103084,
+    "cache_read_tokens": 428634,
+    "cost_usd": 2.7814,
+    "models": {
+     "claude-fable-5-2": 9
+    },
+    "seconds": 381.0
+   },
+   "tool_calls": 22,
+   "analysis_runs": 5,
+   "seconds": 381.0,
+   "reused": true,
+   "decision_usage": {
+    "api_calls": 1,
+    "input_tokens": 4,
+    "output_tokens": 1343,
+    "cache_write_tokens": 7270,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.1265,
+    "models": {
+     "claude-fable-5-2": 1
+    },
+    "seconds": 14.0
+   }
+  },
+  {
+   "paper_id": "05_Mathys_2019",
+   "reviewer": "claude-fable-5-2 (Anthropic API, effort=high, adaptive thinking)",
+   "usage": {
+    "api_calls": 18,
+    "input_tokens": 42,
+    "output_tokens": 59920,
+    "cache_write_tokens": 198521,
+    "cache_read_tokens": 1995830,
+    "cost_usd": 4.7815,
+    "models": {
+     "claude-fable-5-2": 18
+    },
+    "seconds": 889.5
+   },
+   "tool_calls": 28,
+   "analysis_runs": 13,
+   "seconds": 889.5,
+   "reused": true,
+   "decision_usage": {
+    "api_calls": 1,
+    "input_tokens": 4,
+    "output_tokens": 2015,
+    "cache_write_tokens": 8076,
+    "cache_read_tokens": 0,
+    "cost_usd": 0.1614,
+    "models": {
+     "claude-fable-5-2": 1
+    },
+    "seconds": 20.4
+   }
+  }
+ ],
+ "review_seconds_all_papers": 2042.2,
+ "collection_summary_usage": {
+  "api_calls": 1,
+  "input_tokens": 4,
+  "output_tokens": 3430,
+  "cache_write_tokens": 22169,
+  "cache_read_tokens": 0,
+  "cost_usd": 0.3589,
+  "models": {
+   "claude-fable-5-2": 1
+  },
+  "seconds": 31.8
+ },
+ "total": {
+  "api_calls": 52,
+  "input_tokens": 136,
+  "output_tokens": 190454,
+  "cache_write_tokens": 564725,
+  "cache_read_tokens": 3341521,
+  "cost_usd": 13.9347,
+  "models": {
+   "claude-fable-5-2": 52
+  },
+  "seconds": 143.9
+ },
+ "versions": {
+  "python": "3.14.3",
+  "anthropic": "2.17.0",
+  "pdfplumber": "0.11.11",
+  "pandas": "3.0.2",
+  "numpy": "2.4.4",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0",
+  "scikit-learn": "1.9.1",
+  "openpyxl": "3.1.5",
+  "xlrd": "2.0.2",
+  "rdata": "1.1.0"
+ },
+ "evidence_policy": "only files of the supplied collection; no web search or external retrieval"
+}

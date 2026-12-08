@@ -1,0 +1,124 @@
+{
+ "total": {
+  "papers_scored": 4,
+  "planted_errors": 5,
+  "found": 5,
+  "recall": 1.0,
+  "control_false_alarm_candidates": 1,
+  "decisions_as_expected": 4
+ },
+ "papers": [
+  {
+   "paper": "01_Rivera_2024",
+   "field": "psychology",
+   "format": "SPSS .sav",
+   "planted": 2,
+   "found": 2,
+   "errors": [
+    {
+     "id": "01-E1",
+     "found": true,
+     "description": "p = .021 is impossible for t(58) = 1.60 (two-sided p = 0.115); the effect is not significant, so the main conclusion fails"
+    },
+    {
+     "id": "01-E2",
+     "found": true,
+     "description": "manipulation-check mean 4.99 is impossible for integer data with n = 30 (GRIM); the data give 5.000"
+    }
+   ],
+   "unexplained_flags": [
+    "C5: reported A two-minute gratitude exercise significantly increased prosocial intentions | reproduced Positive but non-significant difference (p = .115); age-adjusted p = .167; excluding the one ceiling score p = .195; power at observed d = 0.35 | The conclusion rests entirely on the significance of the primary test (C4), which does not hold in the shared data. My own robustness checks (not in the paper) do not rescue it: adjusting for age and dropping the single score of 7.0 both give larger p-values. The study has about 35% power for the observed effect size, so the result is inconclusive rather than evidence of no effect; the direction favours gratitude but the claim of a significant increase is not supported.",
+    "The replication package is described as containing analysis code, but no code file is present.",
+    "One participant in a sample described as undergraduates is aged 16, without comment.",
+    "Groups differ somewhat in age (control 21.9 vs gratitude 21.0, p = .099). This is compatible with chance under randomisation and adjusting for age does not change the conclusion, but baseline balance is not reported.",
+    "The study is underpowered for an effect of the observed size (about 35% power; roughly 93 per group would be needed for 80%), so the non-significant result is inconclusive."
+   ],
+   "decision": "Reject",
+   "expected_decision": [
+    "Reject",
+    "Major revision"
+   ],
+   "decision_ok": true,
+   "cost_usd": 0.867,
+   "seconds": 152.9
+  },
+  {
+   "paper": "02_Okafor_2023",
+   "field": "economics",
+   "format": "Parquet + Stata .do",
+   "planted": 1,
+   "found": 1,
+   "errors": [
+    {
+     "id": "02-E1",
+     "found": true,
+     "description": "abstract and text report 1.51 percentage points per dollar, double the Table 2 coefficient (-0.75) that the data reproduce"
+    }
+   ],
+   "unexplained_flags": [
+    "The qualitative description of the effect as large and substantial rests on the overstated figure. The reproduced effect is about 2.6% of the mean teen employment rate per dollar.",
+    "The population variable is implausible: it swings widely year to year within the same county (mean within-county coefficient of variation about 0.55). It is not used in the paper's regression but raises a question about data provenance.",
+    "The only table is numbered Table 2; no Table 1 exists in the paper."
+   ],
+   "decision": "Major revision",
+   "expected_decision": [
+    "Major revision"
+   ],
+   "decision_ok": true,
+   "cost_usd": 0.7066,
+   "seconds": 125.4
+  },
+  {
+   "paper": "03_Lindqvist_2022",
+   "field": "physics",
+   "format": "MATLAB .mat + .m",
+   "planted": 2,
+   "found": 2,
+   "errors": [
+    {
+     "id": "03-E1",
+     "found": true,
+     "description": "spring B constant reported as 521.8 N/m; the data give 512.8 N/m (transposed digits)"
+    },
+    {
+     "id": "03-E2",
+     "found": true,
+     "description": "spring C is not linear: R2 = 0.9868, not > 0.999 as claimed (Table 1 reports 0.9993)"
+    }
+   ],
+   "unexplained_flags": [
+    "C7: reported All three springs usable as linear force sensors over 0-900 g | reproduced Max linear-calibration force error: A 0.2%, B 0.6%, C 6.7% of full scale | A and B are adequately linear. For C a linear calibration gives force errors up to 0.59 N (6.7% of full scale) and a spurious 0.59 N intercept at zero load, so it cannot serve as a linear sensor over the full range.",
+    "Spring C shows strong, systematic curvature, so the Hooke's-law and linear-sensor conclusions do not hold for it. R2 alone is a weak linearity test, and the paper shows no residual analysis.",
+    "The stored extensions are not rounded to the stated 0.01 mm gauge resolution, and the scatter for A and B (RMS about 0.04 mm) is several times that resolution. The file may therefore not hold raw gauge readings.",
+    "The code fits a slope plus intercept, but intercepts are never reported. For spring C the intercept is far from zero (0.59 N at zero load)."
+   ],
+   "decision": "Reject",
+   "expected_decision": [
+    "Reject",
+    "Major revision"
+   ],
+   "decision_ok": true,
+   "cost_usd": 0.6899,
+   "seconds": 111.7
+  },
+  {
+   "paper": "04_Tanaka_2021",
+   "field": "climate science",
+   "format": ".zip of CSV files",
+   "planted": 0,
+   "found": 0,
+   "errors": [],
+   "unexplained_flags": [
+    "The paper and README state that analysis code is part of the replication package, but the folder contains only the paper, the station zip and the metadata CSV; no code is provided."
+   ],
+   "decision": "Accept",
+   "expected_decision": [
+    "Accept",
+    "Minor revision"
+   ],
+   "decision_ok": true,
+   "cost_usd": 0.5106,
+   "seconds": 87.6
+  }
+ ]
+}

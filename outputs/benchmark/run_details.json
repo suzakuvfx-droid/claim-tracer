@@ -1,0 +1,143 @@
+{
+ "reviewer": "claude-fable-5-2 (Anthropic API, effort=high, adaptive thinking)",
+ "papers": 4,
+ "reused_papers": [],
+ "not_started": [],
+ "not_started_reason": null,
+ "spent_all_runs_usd": 2.9148,
+ "config": {
+  "claude_model": "claude-fable-5-2",
+  "claude_effort": "high",
+  "claude_fallbacks": true,
+  "claude_send_pdf": true,
+  "claude_structured_final": false,
+  "decision_step": true,
+  "agent_max_turns": 30,
+  "max_cost_per_paper": 1.5,
+  "max_cost_total": -1.0,
+  "budget_usd": 4.0,
+  "stop_after_failed_paper": true,
+  "resume": true,
+  "run_timeout": 180,
+  "dossier_language": "English",
+  "review_llm": "auto",
+  "llm_model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ "per_paper": [
+  {
+   "paper_id": "01_Rivera_2024",
+   "reviewer": "claude-fable-5-2 (Anthropic API, effort=high, adaptive thinking)",
+   "usage": {
+    "api_calls": 6,
+    "input_tokens": 18,
+    "output_tokens": 17080,
+    "cache_write_tokens": 17679,
+    "cache_read_tokens": 34288,
+    "cost_usd": 0.867,
+    "models": {
+     "claude-fable-5-2": 6
+    },
+    "seconds": 152.9
+   },
+   "tool_calls": 5,
+   "analysis_runs": 2,
+   "seconds": 152.9
+  },
+  {
+   "paper_id": "02_Okafor_2023",
+   "reviewer": "claude-fable-5-2 (Anthropic API, effort=high, adaptive thinking)",
+   "usage": {
+    "api_calls": 6,
+    "input_tokens": 18,
+    "output_tokens": 12888,
+    "cache_write_tokens": 18553,
+    "cache_read_tokens": 27270,
+    "cost_usd": 0.7066,
+    "models": {
+     "claude-fable-5-2": 6
+    },
+    "seconds": 125.4
+   },
+   "tool_calls": 7,
+   "analysis_runs": 2,
+   "seconds": 125.4
+  },
+  {
+   "paper_id": "03_Lindqvist_2022",
+   "reviewer": "claude-fable-5-2 (Anthropic API, effort=high, adaptive thinking)",
+   "usage": {
+    "api_calls": 5,
+    "input_tokens": 16,
+    "output_tokens": 12303,
+    "cache_write_tokens": 19323,
+    "cache_read_tokens": 22184,
+    "cost_usd": 0.6899,
+    "models": {
+     "claude-fable-5-2": 5
+    },
+    "seconds": 111.7
+   },
+   "tool_calls": 6,
+   "analysis_runs": 2,
+   "seconds": 111.7
+  },
+  {
+   "paper_id": "04_Tanaka_2021",
+   "reviewer": "claude-fable-5-2 (Anthropic API, effort=high, adaptive thinking)",
+   "usage": {
+    "api_calls": 5,
+    "input_tokens": 16,
+    "output_tokens": 8962,
+    "cache_write_tokens": 14833,
+    "cache_read_tokens": 18411,
+    "cost_usd": 0.5106,
+    "models": {
+     "claude-fable-5-2": 5
+    },
+    "seconds": 87.6
+   },
+   "tool_calls": 6,
+   "analysis_runs": 2,
+   "seconds": 87.6
+  }
+ ],
+ "review_seconds_all_papers": 477.6,
+ "collection_summary_usage": {
+  "api_calls": 1,
+  "input_tokens": 4,
+  "output_tokens": 1280,
+  "cache_write_tokens": 8950,
+  "cache_read_tokens": 0,
+  "cost_usd": 0.1407,
+  "models": {
+   "claude-fable-5-2": 1
+  },
+  "seconds": 12.5
+ },
+ "total": {
+  "api_calls": 23,
+  "input_tokens": 72,
+  "output_tokens": 52513,
+  "cache_write_tokens": 79338,
+  "cache_read_tokens": 102153,
+  "cost_usd": 2.9149,
+  "models": {
+   "claude-fable-5-2": 23
+  },
+  "seconds": 508.1
+ },
+ "versions": {
+  "python": "3.14.3",
+  "anthropic": "2.17.0",
+  "pdfplumber": "0.11.11",
+  "pandas": "3.0.2",
+  "numpy": "2.4.4",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0",
+  "scikit-learn": "1.9.1",
+  "openpyxl": "3.1.5",
+  "xlrd": "2.0.2",
+  "rdata": "1.1.0"
+ },
+ "evidence_policy": "only files of the supplied collection; no web search or external retrieval"
+}

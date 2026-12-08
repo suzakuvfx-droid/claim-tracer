@@ -1,0 +1,33 @@
+exit code: 0  (1.59s)
+--- stdout ---
+n masses 10 min 0.0 max 900.0
+A: recomputed k = 244.4 N/m, R2 = 1.0000 | reported k = 244.4, R2 = 1.0 | diff k = 0.0, diff R2 = -0.0000
+   A: x~F linear fit residuals (mm): [-0.   -0.04  0.01  0.03  0.06 -0.   -0.04 -0.06  0.    0.04]; RMS = 0.037 mm; max|res| = 0.06 mm
+   A: quadratic x~F fit R2 = 0.999990; RMS resid = 0.037 mm
+   A: quadratic F~x fit R2 = 1.0000
+   A: extension per 100 g, first step = 3.98 mm, last step = 4.05 mm; ratio last/first = 1.02
+   A: values rounded to 0.01 mm? False
+   A: max |F - Fhat| = 0.016 N = 0.2% of full scale
+B: recomputed k = 512.8 N/m, R2 = 0.9999 | reported k = 521.8, R2 = 0.9999 | diff k = -9.0, diff R2 = 0.0000
+   B: x~F linear fit residuals (mm): [ 0.02 -0.05 -0.03  0.1   0.03 -0.06  0.02 -0.03  0.    0.01]; RMS = 0.045 mm; max|res| = 0.10 mm
+   B: quadratic x~F fit R2 = 0.999934; RMS resid = 0.045 mm
+   B: quadratic F~x fit R2 = 0.9999
+   B: extension per 100 g, first step = 1.84 mm, last step = 1.92 mm; ratio last/first = 1.04
+   B: values rounded to 0.01 mm? False
+   B: max |F - Fhat| = 0.049 N = 0.6% of full scale
+C: recomputed k = 51.1 N/m, R2 = 0.9868 | reported k = 51.1, R2 = 0.9993 | diff k = 0.0, diff R2 = -0.0125
+   C: x~F linear fit residuals (mm): [10.36  3.5  -1.73 -5.22 -6.9  -6.87 -5.26 -1.72  3.44 10.41]; RMS = 6.288 mm; max|res| = 10.41 mm
+   C: quadratic x~F fit R2 = 1.000000; RMS resid = 0.034 mm
+   C: quadratic F~x fit R2 = 0.9994
+   C: extension per 100 g, first step = 12.08 mm, last step = 25.91 mm; ratio last/first = 2.15
+   C: values rounded to 0.01 mm? False
+   C: max |F - Fhat| = 0.588 N = 6.7% of full scale
+recomputed range of k: 51.1 to 512.8 N/m
+C subrange 3 6 k=54.1 R2=0.9993
+C subrange 4 7 k=49.6 R2=0.9995
+C subrange 5 8 k=45.6 R2=0.9993
+C subrange 6 9 k=42.1 R2=0.9996
+C subrange 7 10 k=39.2 R2=0.9996
+C R2 > 0.999 for full range? False
+
+--- stderr ---

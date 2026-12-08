@@ -1,0 +1,9 @@
+[
+  {"claim_id": "paper::g0", "label": "SUPPORTS", "evidence_ids": ["paper::p6", "paper::p1"]},
+  {"claim_id": "paper::g1", "label": "SUPPORTS", "evidence_ids": ["paper::p6", "paper::p1"]},
+  {"claim_id": "paper::g2", "label": "CONTRADICTS", "evidence_ids": ["paper::p7", "paper::p1"]},
+  {"claim_id": "paper::g3", "label": "SUPPORTS", "evidence_ids": ["paper::p8"]},
+  {"claim_id": "paper::g4", "label": "NOT_ENOUGH_INFO", "evidence_ids": []},
+  {"claim_id": "paper::g5", "label": "SUPPORTS", "evidence_ids": ["paper::p5"]},
+  {"claim_id": "paper::g6", "label": "CONTRADICTS", "evidence_ids": ["paper::p7"]}
+]

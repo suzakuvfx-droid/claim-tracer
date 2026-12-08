@@ -1,0 +1,5 @@
+{"time": "2026-12-07 20:23:07", "what": "01_Rivera_2024", "models": {"claude-fable-5-2": 6}, "cost_usd": 0.867, "status": "ok"}
+{"time": "2026-12-07 20:25:13", "what": "02_Okafor_2023", "models": {"claude-fable-5-2": 6}, "cost_usd": 0.7066, "status": "ok"}
+{"time": "2026-12-07 20:27:04", "what": "03_Lindqvist_2022", "models": {"claude-fable-5-2": 5}, "cost_usd": 0.6899, "status": "ok"}
+{"time": "2026-12-07 20:28:32", "what": "04_Tanaka_2021", "models": {"claude-fable-5-2": 5}, "cost_usd": 0.5106, "status": "ok"}
+{"time": "2026-12-07 20:28:44", "what": "collection_summary", "models": {"claude-fable-5-2": 1}, "cost_usd": 0.1407, "status": "ok"}

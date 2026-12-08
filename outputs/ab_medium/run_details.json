@@ -1,0 +1,86 @@
+{
+ "reviewer": "claude-fable-5-2 (Anthropic API, effort=medium, adaptive thinking)",
+ "papers": 1,
+ "reused_papers": [],
+ "not_started": [],
+ "not_started_reason": null,
+ "spent_all_runs_usd": 1.0178,
+ "config": {
+  "claude_model": "claude-fable-5-2",
+  "claude_effort": "medium",
+  "claude_fallbacks": true,
+  "claude_send_pdf": true,
+  "claude_structured_final": false,
+  "decision_step": true,
+  "agent_max_turns": 30,
+  "max_cost_per_paper": 1.5,
+  "max_cost_total": -1.0,
+  "budget_usd": 2.0,
+  "stop_after_failed_paper": true,
+  "resume": true,
+  "run_timeout": 180,
+  "dossier_language": "English",
+  "review_llm": "auto",
+  "llm_model": "Qwen/Qwen2.5-7B-Instruct"
+ },
+ "per_paper": [
+  {
+   "paper_id": "03_Strittmatter_1993",
+   "reviewer": "claude-fable-5-2 (Anthropic API, effort=medium, adaptive thinking)",
+   "usage": {
+    "api_calls": 5,
+    "input_tokens": 16,
+    "output_tokens": 10334,
+    "cache_write_tokens": 46021,
+    "cache_read_tokens": 97545,
+    "cost_usd": 0.8932,
+    "models": {
+     "claude-fable-5-2": 5
+    },
+    "seconds": 105.5
+   },
+   "tool_calls": 9,
+   "analysis_runs": 1,
+   "seconds": 105.5
+  }
+ ],
+ "review_seconds_all_papers": 105.5,
+ "collection_summary_usage": {
+  "api_calls": 1,
+  "input_tokens": 4,
+  "output_tokens": 959,
+  "cache_write_tokens": 8625,
+  "cache_read_tokens": 0,
+  "cost_usd": 0.1246,
+  "models": {
+   "claude-fable-5-2": 1
+  },
+  "seconds": 9.5
+ },
+ "total": {
+  "api_calls": 6,
+  "input_tokens": 20,
+  "output_tokens": 11293,
+  "cache_write_tokens": 54646,
+  "cache_read_tokens": 97545,
+  "cost_usd": 1.0178,
+  "models": {
+   "claude-fable-5-2": 6
+  },
+  "seconds": 121.7
+ },
+ "versions": {
+  "python": "3.14.3",
+  "anthropic": "2.17.0",
+  "pdfplumber": "0.11.11",
+  "pandas": "3.0.2",
+  "numpy": "2.4.4",
+  "scipy": "1.18.1",
+  "statsmodels": "0.15.0",
+  "scikit-learn": "1.9.1",
+  "openpyxl": "3.1.5",
+  "xlrd": "2.0.2",
+  "rdata": "1.1.0"
+ },
+ "evidence_policy": "only files of the supplied collection; no web search or external retrieval"
+}

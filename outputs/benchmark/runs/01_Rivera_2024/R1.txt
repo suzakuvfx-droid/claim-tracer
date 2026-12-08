@@ -1,0 +1,60 @@
+exit code: 0  (6.28s)
+--- stdout ---
+id              float64
+condition      category
+prosocial       float64
+manip_check     float64
+age             float64
+dtype: object
+     id condition  prosocial  manip_check   age
+0   1.0   control        3.4          5.0  25.0
+1   2.0   control        3.0          5.0  19.0
+2   3.0   control        4.0          3.0  22.0
+3   4.0   control        4.8          4.0  21.0
+4   5.0   control        5.4          5.0  19.0
+5   6.0   control        4.4          4.0  19.0
+6   7.0   control        3.8          4.0  21.0
+7   8.0   control        3.6          4.0  22.0
+8   9.0   control        5.0          5.0  20.0
+9  10.0   control        6.0          4.0  22.0
+(60, 5)
+id             0
+condition      0
+prosocial      0
+manip_check    0
+age            0
+dtype: int64
+condition
+control      30
+gratitude    30
+Name: count, dtype: int64
+id unique 60
+age mean 21.45 2.1107071672220927 16.0 25.0
+prosocial            count      mean       std  min  max
+condition                                     
+control       30  4.100000  0.895583  2.6  6.0
+gratitude     30  4.493333  1.005822  2.8  7.0
+manip_check            count  mean       std  min  max
+condition                                 
+control       30   3.9  0.758856  3.0  5.0
+gratitude     30   5.0  1.017095  3.0  7.0
+age            count  mean       std   min   max
+condition                                   
+control       30  21.9  2.023142  18.0  25.0
+gratitude     30  21.0  2.133477  16.0  25.0
+['control', 'gratitude']
+prosocial control vs gratitude t=-1.5997 p=0.11510 welch t=-1.5997 p=0.11518 MWU p=0.13403 d=-0.413 one-sided p=0.05755
+manip_check control vs gratitude t=-4.7478 p=0.00001 welch t=-4.7478 p=0.00002 MWU p=0.00004 d=-1.226 one-sided p=0.00001
+age control vs gratitude t=1.6766 p=0.09901 welch t=1.6766 p=0.09902 MWU p=0.09711 d=0.433 one-sided p=0.04950
+p for t(58)=1.60 two-sided: 0.1150, one-sided: 0.0575
+p for t(58)=4.75 two-sided: 0.000014
+t needed for p=.021 two-sided: 2.373
+prosocial from summary: t=1.579 p=0.11977
+manip from summary: t=4.694 p=0.00002
+prosocial values*5 integer? True
+manip integer? True
+[np.float64(2.6), np.float64(2.8), np.float64(3.0), np.float64(3.2), np.float64(3.4), np.float64(3.6), np.float64(3.8), np.float64(4.0), np.float64(4.2), np.float64(4.4), np.float64(4.6), np.float64(4.8), np.float64(5.0), np.float64(5.2), np.float64(5.4), np.float64(5.6), np.float64(5.8), np.float64(6.0), np.float64(6.2), np.float64(7.0)]
+[np.float64(3.0), np.float64(4.0), np.float64(5.0), np.float64(6.0), np.float64(7.0)]
+range prosocial 2.6 7.0 manip 3.0 7.0
+
+--- stderr ---
