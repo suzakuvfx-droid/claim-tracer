@@ -39,7 +39,8 @@ class Config:
     llm_max_new_tokens: int = 200
 
     # --- Review agent (python -m src.review) ---
-    review_llm: str = "auto"           # auto (claude if a key is set, else local) | claude | local | mock
+    review_llm: str = "auto"           # auto (claude if a key is set, else local where torch is installed, else
+                                       # stop with the key message) | claude | local | mock
     claude_model: str = "claude-fable-5-2"  # most capable model open to all; claude-opus-5-5 = half the price
     claude_effort: str = "high"        # low | medium | high | xhigh | max
     claude_max_tokens: int = 64000     # per response (streamed)
@@ -66,7 +67,9 @@ class Config:
     budget_usd: float = -1.0           # USD across ALL runs (ledger <out>/spend_ledger.jsonl): a paper starts only
                                        # if its max_cost_per_paper still fits in what is left. -1 = no cross-run
                                        # budget (only the caps above); set it to protect your own credit
-    stop_after_failed_paper: bool = True  # a paper that ends in error stops the run: no paying for the same bug 5x
+    stop_after_failed_paper: bool = False  # True: a paper that ends in error stops the run (debugging: no paying for
+                                           # the same bug 5x). Off by default: a paper with no review scores zero,
+                                           # so one failure must not skip the rest. A bad key or no credit always stops
     resume: bool = True                # reuse a paper's dossier from an earlier run (same model, no error): no double pay
     run_timeout: int = 180             # seconds per run_python call
     sandbox_guard: bool = True         # run_python: block network, other programs and files in the user's home

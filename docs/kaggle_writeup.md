@@ -51,7 +51,7 @@ Dos hallazgos concretos:
 
 El prompt no da por hecho ningún campo y pide los métodos de cada uno: coeficientes de regresión, tamaños de efecto, métricas de modelos, magnitudes físicas. Si los autores dejaron código en R, MATLAB, Stata o Julia, el agente lo lee y lo vuelve a escribir en Python. Las derivaciones se comprueban numéricamente con sympy, numpy o scipy. Para encontrar datos compartidos, el sistema reconoce repositorios generales (Zenodo, Dryad, figshare, Dataverse, ICPSR, OSF, PDB) y datasets de varios campos.
 
-Para el gasto hay un tope por paper ($5) y otro por corrida, que crece con el número de papers para que ninguna colección quede a medias. Además se puede fijar un presupuesto entre corridas, con un registro de gasto; nuestras corridas usaron `budget_usd=20`. Al reanudar no se paga dos veces lo que ya se hizo, y si un paper falla la corrida se detiene.
+Para el gasto hay un tope por paper ($5) y otro por corrida, que crece con el número de papers para que ninguna colección quede a medias. Además se puede fijar un presupuesto entre corridas, con un registro de gasto; nuestras corridas usaron `budget_usd=20`. Al reanudar no se paga dos veces lo que ya se hizo. Si un paper falla, queda marcado como no evaluado y la corrida sigue con los demás; una key inválida o la falta de crédito detienen todo.
 
 ## Evaluación con errores sembrados
 Los papers de la competencia no traen respuestas, así que con ellos no se puede saber cuántos errores se le escapan al sistema. Para medirlo, `scripts/make_benchmark.py` genera 4 papers de 4 campos con datos simulados en formatos que la colección no tiene:

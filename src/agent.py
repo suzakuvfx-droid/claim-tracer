@@ -1,6 +1,6 @@
 """The reviewing agents. All three share the same tools (agent_tools.Toolbox) and return a raw dossier dict.
 
-ClaudeAgent  - Claude Opus 5.5 through the Anthropic SDK: native tool use, adaptive thinking, streamed responses,
+ClaudeAgent  - Claude (Fable 5.2 by default, cfg.claude_model) through the Anthropic SDK: native tool use, adaptive thinking, streamed responses,
                prompt caching, server-side fallback on declined requests, structured JSON for the final dossier.
 LocalAgent   - any local/OpenAI-compatible model (default Qwen2.5-7B-Instruct on a Kaggle GPU) through a simple
                JSON text protocol. Free, no API key, lower quality.
@@ -25,6 +25,9 @@ from .prompts import (
 from .usage import Usage
 
 PRIORITY = {"abstract": 0, "results": 1, "conclusion": 2, "discussion": 3, "methods": 4, "body": 5}
+
+NO_KEY = ("ANTHROPIC_API_KEY is not set in this terminal/notebook. Set it first, e.g. in PowerShell: "
+          '$env:ANTHROPIC_API_KEY = "<your key>"  (Kaggle: Add-ons -> Secrets).')
 
 
 class ReviewDeclined(RuntimeError):
@@ -85,8 +88,7 @@ class ClaudeAgent:
 
         key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
         if not key:  # never fall back to another credential in the environment (e.g. an app's ANTHROPIC_AUTH_TOKEN)
-            raise SystemExit("ANTHROPIC_API_KEY is not set in this terminal/notebook. Set it first, e.g. in PowerShell: "
-                             '$env:ANTHROPIC_API_KEY = "<your key>"  (Kaggle: Add-ons -> Secrets).')
+            raise SystemExit(NO_KEY)
         self.cfg = cfg
         self.anthropic = anthropic
         # explicit api_key: the SDK then reads no other credential (ANTHROPIC_AUTH_TOKEN, profiles), so the run is
@@ -345,11 +347,18 @@ class MockAgent:
 
 
 def make_agent(cfg: Config):
+    import importlib.util
     import os
 
     choice = cfg.review_llm
-    if choice == "auto":
-        choice = "claude" if os.environ.get("ANTHROPIC_API_KEY", "").strip() else "local"
+    if choice == "auto":  # Claude with a key; without one, the free local model only where it can run (torch, GPU)
+        if os.environ.get("ANTHROPIC_API_KEY", "").strip():
+            choice = "claude"
+        elif importlib.util.find_spec("torch") is not None:
+            choice = "local"
+        else:  # stop before any paper: otherwise every paper would end in "No module named 'torch'"
+            raise SystemExit(NO_KEY + " Without a key, --llm local runs the free local model (needs a GPU and "
+                             "torch/transformers).")
     if choice == "claude":
         return ClaudeAgent(cfg)
     if choice == "local":

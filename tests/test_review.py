@@ -405,6 +405,32 @@ def test_claude_needs_its_own_api_key(monkeypatch):
     assert agent.client.api_key == "sk-test-not-a-real-key" and agent.client.auth_token is None
 
 
+def _torch_installed(monkeypatch, installed: bool):
+    import importlib.util
+
+    real = importlib.util.find_spec
+    monkeypatch.setattr(importlib.util, "find_spec",
+                        lambda name, *a: (object() if installed else None) if name == "torch" else real(name, *a))
+
+
+def test_auto_without_a_key_stops_at_once_where_the_local_model_cannot_run(monkeypatch):
+    # a judge who forgot the key must get the key message, not a run where every paper fails on "no torch"
+    from src.agent import make_agent
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    _torch_installed(monkeypatch, False)
+    with pytest.raises(SystemExit, match="ANTHROPIC_API_KEY is not set"):
+        make_agent(Config())
+
+
+def test_auto_without_a_key_uses_the_free_local_model_where_torch_is_installed(monkeypatch):
+    from src.agent import make_agent
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    _torch_installed(monkeypatch, True)
+    assert make_agent(Config()).name == "local"
+
+
 class AuthenticationError(Exception):  # same name as the anthropic SDK's 401 error
     pass
 
@@ -465,11 +491,31 @@ class _PaidMock(MockAgent):
         return super().review(bundle, toolbox, usage)
 
 
-def test_a_failed_paper_stops_the_run_and_every_cent_is_in_the_ledger(tmp_path):
+class _FirstPaperFails(_PaidMock):
+    def review(self, bundle, toolbox, usage):
+        self.fail = not self.reviewed  # a bug only the first paper hits (an odd file, an API timeout)
+        return super().review(bundle, toolbox, usage)
+
+
+def test_by_default_a_failed_paper_does_not_stop_the_other_papers(tmp_path):
+    # judges score every paper and a paper with no review scores zero: one failure must not skip the rest
+    from src.review import ledger_total
+
+    assert Config().stop_after_failed_paper is False
+    agent = _FirstPaperFails(cfg(), final=FINAL)
+    details = review_collection(str(COL), str(tmp_path), cfg(), agent=agent)
+    assert agent.reviewed == ["01_Demo_2026", "02_Demo_2026"] and not details.get("not_started")
+    first = json.loads((tmp_path / "dossiers" / "01_Demo_2026.json").read_text(encoding="utf-8"))
+    second = json.loads((tmp_path / "dossiers" / "02_Demo_2026.json").read_text(encoding="utf-8"))
+    assert "same bug" in first["error"] and not second.get("error")  # the failed paper is still listed
+    assert 3.8 < ledger_total(tmp_path) < 4.4  # both papers' cost is recorded
+
+
+def test_owner_can_stop_the_run_after_a_failed_paper_and_every_cent_is_in_the_ledger(tmp_path):
     from src.review import ledger_total
 
     agent = _PaidMock(cfg(), final=FINAL, fail=True)
-    details = review_collection(str(COL), str(tmp_path), cfg(), agent=agent)
+    details = review_collection(str(COL), str(tmp_path), cfg().update({"stop_after_failed_paper": True}), agent=agent)
     assert agent.reviewed == ["01_Demo_2026"] and details["not_started"] == ["02_Demo_2026"]
     assert "failed" in details["not_started_reason"]
     assert 1.9 < ledger_total(tmp_path) < 2.2  # the failed paper's cost is recorded
