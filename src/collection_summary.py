@@ -119,7 +119,7 @@ def render_collection_md(summary: dict, dossiers: list[dict], run_details: dict)
         L.append("")
     if summary.get("overlaps_detected"):
         L.append("### Automatically detected overlaps")
-        L += [f"- {o['type']}: {o['detail']} — {', '.join(o['papers'])}" for o in summary["overlaps_detected"]]
+        L += [f"- {o['type']}: {o['detail']} ({', '.join(o['papers'])})" for o in summary["overlaps_detected"]]
         L.append("")
     t = run_details.get("total", {})
     L += ["## Run details",

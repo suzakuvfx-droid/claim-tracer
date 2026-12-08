@@ -104,7 +104,7 @@ def render(result: dict) -> str:
     L += ["", "## Planted errors"]
     for r in result["papers"]:
         for e in r.get("errors", []):
-            L.append(f"- {'✅' if e['found'] else '❌'} **{e['id']}** {e['description']}")
+            L.append(f"- {'found' if e['found'] else 'missed'}: **{e['id']}** {e['description']}")
     L += ["", "## Other flags (read by hand: false alarm or real extra finding)"]
     for r in result["papers"]:
         for f in r.get("unexplained_flags", []):

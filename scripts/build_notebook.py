@@ -27,16 +27,16 @@ print('Código encontrado en:', os.path.dirname(p))"""
 FIND_CODE = FIND_CODE_TEMPLATE.replace("__DEST__", "/kaggle/working")
 
 cells = [
-    ("md", """# 🔬 Claim → Evidence Tracer — AI Robotix Hackathon
+    ("md", """# Claim Tracer, primera versión: de cada afirmación a su evidencia (AI Robotix Hackathon)
 Lee artículos científicos, extrae los hallazgos y rastrea cada uno hasta su evidencia (APOYA / CONTRADICE / INSUFICIENTE).
 
-**Antes de correr:** en el panel derecho → *Add Input* → agrega:
+Antes de correr, agrega en el panel derecho, con *Add Input*:
 1. El dataset de la competencia.
 2. Tu dataset `claim-tracer-src` (el código).
-3. **Modelos sin internet:** *Add Input → Your Work → Notebooks →* `kaggle-save-models` (su output con los modelos).
+3. Los modelos para trabajar sin internet: *Add Input > Your Work > Notebooks >* `kaggle-save-models` (su output con los modelos).
 
-Settings → Accelerator → **GPU T4 x2**. Funciona con Internet ON u OFF."""),
-    ("code", """# 1) Rutas — AJUSTA estas 3 líneas al ver los datos el 7 de diciembre
+En *Settings > Accelerator* elige GPU T4 x2. Funciona con Internet encendido o apagado."""),
+    ("code", """# 1) Rutas: ajusta estas 3 líneas según dónde estén los datos
 import glob, os, sys
 COMP_DIR  = '/kaggle/input/CHANGE-ME-competition'      # carpeta del dataset oficial
 OUT_DIR   = '/kaggle/working'
@@ -58,7 +58,7 @@ from src.models import resolve"""),
     ("code", """# 3) Explorar los datos (mira el formato antes de configurar)
 for f in sorted(glob.glob(COMP_DIR + '/**/*', recursive=True))[:40]:
     print(f, os.path.getsize(f) if os.path.isfile(f) else '')"""),
-    ("code", """# 4) Configuración — ganador en SciFact: 'best' = NLI DeBERTa-large (macro-F1 0.77, 0.5 s/afirmación)
+    ("code", """# 4) Configuración. La mejor en SciFact: 'best' = NLI DeBERTa-large (macro-F1 0.77, 0.5 s/afirmación)
 #    'llm' = Qwen2.5-7B (0.74, 7 s) · 'fast' = NLI base (0.68) · 'cpu' = reglas (0.22, sin GPU)
 PRESET = 'best'
 if PRESET == 'llm':
@@ -69,7 +69,7 @@ cfg = Config.preset(PRESET).update({
 })
 # ¿De dónde salen los modelos? '/kaggle/input/...' = copia local (funciona sin internet) · nombre = se descarga
 for m in (cfg.dense_model, cfg.reranker_model, cfg.nli_model if cfg.verifier == 'nli' else cfg.llm_model):
-    print(('✅ local ' if resolve(m).startswith('/') else '🌐 internet ') + m, '->', resolve(m))"""),
+    print(('local:    ' if resolve(m).startswith('/') else 'internet: ') + m, '->', resolve(m))"""),
     ("code", """# 5) Correr. Si los organizadores dan las afirmaciones, pasa claims_path; si dan respuestas de validación, gold_path.
 PAPERS = COMP_DIR                 # o la subcarpeta con los PDFs/textos
 CLAIMS = None                     # p.ej. COMP_DIR + '/test_claims.csv'
@@ -97,15 +97,15 @@ os.chdir('/kaggle/working')
 import torch; print('GPU:', torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else '')"""
 
 scifact_cells = [
-    ("md", """# 🧪 Prueba del modo fuerte con SciFact
-Mide los 3 niveles del sistema (Base / NLI / LLM) en **SciFact** (1,109 afirmaciones científicas reales con evidencia anotada),
-para llegar al 7 de diciembre sabiendo qué nivel funciona mejor.
+    ("md", """# Prueba del modo fuerte con SciFact
+Mide los 3 niveles del sistema (Base / NLI / LLM) en SciFact (1,109 afirmaciones científicas reales con evidencia anotada),
+para saber qué nivel funciona mejor.
 
-**Configurar antes de correr (panel derecho):**
-- *Session options* → Accelerator: **GPU T4 x2** · Internet: **ON** (requiere teléfono verificado)
-- *Add Input* → tu dataset **claim-tracer-src**
+Antes de correr, en el panel derecho:
+- En *Session options*, Accelerator GPU T4 x2 e Internet encendido (requiere teléfono verificado).
+- En *Add Input*, tu dataset `claim-tracer-src`.
 
-Luego: **Run All**. Tiempo aprox.: 15–20 min."""),
+Después dale a *Run All*. Tarda de 15 a 20 min."""),
     ("code", SETUP_CODE),
     ("code", """# Descargar SciFact y convertirlo al formato del pipeline
 from prepare_scifact import main as prep
@@ -149,7 +149,7 @@ df = pd.DataFrame(RESULTS).T.sort_values('macro_f1', ascending=False)
 print(df.to_string())
 df.to_csv('scifact_benchmark.csv')
 best = df.index[0]
-print('\\n🏆 GANADOR:', best, df.loc[best].to_dict())"""),
+print('\\nMejor configuración:', best, df.loc[best].to_dict())"""),
     ("code", """# Ver ejemplos del ganador
 from IPython.display import Markdown
 Markdown(open(f'out_{best}/report.md', encoding='utf-8').read()[:5000])"""),
@@ -183,14 +183,14 @@ print('OFFLINE OK')
 '''
 
 save_models_cells = [
-    ("md", """# 📦 Guardar modelos para usar SIN internet
-Descarga los modelos del sistema y una copia de PyMuPDF, y prueba que todo funciona **sin internet**.
+    ("md", """# Guardar los modelos para usarlos sin internet
+Descarga los modelos del sistema y una copia de PyMuPDF, y prueba que todo funciona sin internet.
 
-**Cómo usarlo (una sola vez):**
-1. Panel derecho: **Internet ON**, Accelerator **GPU T4 x2**, *Add Input* → `claim-tracer-src`.
-2. Arriba a la derecha: **Save Version → Save & Run All (Commit)**. Espera ~10 min.
-3. Abre la versión guardada y busca **✅ OFFLINE OK** al final del log.
-4. En el notebook de la competencia: *Add Input → Your Work → Notebooks →* este notebook."""),
+Se usa una sola vez:
+1. En el panel derecho: Internet encendido, Accelerator GPU T4 x2 y, en *Add Input*, `claim-tracer-src`.
+2. Arriba a la derecha: *Save Version > Save & Run All (Commit)*. Tarda unos 10 min.
+3. Abre la versión guardada y busca `OFFLINE OK` al final del log.
+4. En el notebook de la competencia: *Add Input > Your Work > Notebooks >* este notebook."""),
     ("code", "# 1) Código (se copia a /tmp para no duplicarlo en el output)\n"
              + FIND_CODE_TEMPLATE.replace("__DEST__", "/tmp/ct")),
     ("code", """# 2) Descargar modelos (solo pesos .safetensors, sin duplicados)
@@ -221,7 +221,7 @@ env = {**os.environ, 'HF_HUB_OFFLINE': '1', 'TRANSFORMERS_OFFLINE': '1',
 r = subprocess.run([sys.executable, '-c', OFFLINE_TEST_CODE], env=env, capture_output=True, text=True, cwd='/tmp')
 print(r.stdout[-3000:]); print(r.stderr[-3000:])
 assert r.returncode == 0 and 'OFFLINE OK' in r.stdout, 'La prueba offline falló: mira el error de arriba'
-print('✅ OFFLINE OK — ya puedes usar este notebook como input sin internet')"""),
+print('OFFLINE OK: ya puedes usar este notebook como input sin internet')"""),
 ]
 # Cell 4 runs the test script; define it in its own cell just before.
 save_models_cells.insert(4, ("code", "# Script de prueba offline\nOFFLINE_TEST_CODE = r'''" + OFFLINE_TEST + "'''"))

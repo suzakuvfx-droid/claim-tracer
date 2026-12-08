@@ -187,10 +187,6 @@ def failed_dossier(bundle, reason: str) -> dict:
 
 
 # ------------------------------------------------------------------------------------------- Markdown
-ICON = {"Supported": "✅", "Partially supported": "🟡", "Not supported": "❌", "Cannot be assessed": "⚪",
-        "Verified": "✅", "Contradicted": "❌", "Impossible to assess": "⚪"}
-
-
 def _cite(pid: str, c: dict) -> str:
     q = c.get("quote", "")
     q = (q[:140] + "…") if len(q) > 140 else q
@@ -213,9 +209,9 @@ def render_markdown(d: dict, runs: dict, meta: dict | None = None) -> str:
     ev = d["evidence_check"]
     count = lambda key, val: sum(e[key] == val for e in ev)
     st = d["citation_stats"]
-    L = [f"# Review dossier — {pid}", f"**{d['title']}**", ""]
+    L = [f"# Review dossier: {pid}", f"**{d['title']}**", ""]
     if d.get("error"):
-        L += [f"> ⚠️ Automatic review failed: {d['error']}", ""]
+        L += [f"> Automatic review failed: {d['error']}", ""]
     L += [f"**Recommendation:** {rec['decision']} (confidence: {rec['confidence']})  ",
           f"**Reproduction:** {count('reproduction', 'Verified')} verified · "
           f"{count('reproduction', 'Contradicted')} contradicted · "
@@ -225,15 +221,15 @@ def render_markdown(d: dict, runs: dict, meta: dict | None = None) -> str:
           f"## 1. Summary ({len(d['summary'].split())} words)", d["summary"] or "_not available_", "",
           "## 2. Main claims"]
     for c in d["main_claims"]:
-        L.append(f"{c['id']}. {c['claim']}  \n   ↳ stated at: {_cites(pid, c['citations'])}")
+        L.append(f"{c['id']}. {c['claim']}  \n   Stated at: {_cites(pid, c['citations'])}")
     L += ["", "## 3. Evidence check", "",
           "| Claim | Verdict | Reproduction | Reported | Reproduced |", "|---|---|---|---|---|"]
     for e in ev:
-        L.append(f"| {e['claim_id']} | {ICON[e['verdict']]} {e['verdict']} | {ICON[e['reproduction']]} "
-                 f"{e['reproduction']} | {_md_escape(e['reported'])[:120]} | {_md_escape(e['reproduced'])[:120]} |")
+        L.append(f"| {e['claim_id']} | {e['verdict']} | {e['reproduction']} | "
+                 f"{_md_escape(e['reported'])[:120]} | {_md_escape(e['reproduced'])[:120]} |")
     L.append("")
     for e in ev:
-        L += [f"**{e['claim_id']} — {e['verdict']} / {e['reproduction']}.** {e['explanation']}",
+        L += [f"**{e['claim_id']}: {e['verdict']} / {e['reproduction']}.** {e['explanation']}",
               f"Evidence: {_cites(pid, e['citations'])}"]
         if e.get("guards"):
             L.append(f"_Automatic check: {'; '.join(e['guards'])}._")
@@ -243,15 +239,15 @@ def render_markdown(d: dict, runs: dict, meta: dict | None = None) -> str:
                        ("could_not_run", "Could not be run or checked")):
         L.append(f"### {label}")
         items = d["data_code_check"][key]
-        L += [f"- {it['text']} — {_cites(pid, it['citations'])}" for it in items] or ["- _none_"]
+        L += [f"- {it['text']}  \n  Evidence: {_cites(pid, it['citations'])}" for it in items] or ["- _none_"]
     L += ["", "## 5. Reporting gaps"]
     for key, label in (("documented_problems", "Documented problems"), ("missing_information", "Missing information")):
         L.append(f"### {label}")
         items = d["reporting_gaps"][key]
-        L += [f"- {it['text']} — {_cites(pid, it['citations'])}" for it in items] or ["- _none_"]
+        L += [f"- {it['text']}  \n  Evidence: {_cites(pid, it['citations'])}" for it in items] or ["- _none_"]
     L += ["", "## 6. Questions for the authors"]
     L += [f"{i}. {q}" for i, q in enumerate(d["questions_for_authors"], 1)] or ["_none_"]
-    L += ["", "## 7. Recommendation", f"**{rec['decision']}** — confidence **{rec['confidence']}**.", ""]
+    L += ["", "## 7. Recommendation", f"**{rec['decision']}**, confidence **{rec['confidence']}**.", ""]
     if rec.get("criterion"):
         L += [f"Rubric criterion (the first that holds): _{rec['criterion']}_  ",
               f"Central claims: {', '.join(rec.get('central_claims') or []) or '_none named_'}", ""]
@@ -261,19 +257,19 @@ def render_markdown(d: dict, runs: dict, meta: dict | None = None) -> str:
         L += [f"_Investigating agent's own recommendation: {agent_rec.get('decision')} (confidence "
               f"{agent_rec.get('confidence')}). {agent_rec.get('justification') or ''}_", ""]
 
-    L += ["---", "## Appendix A — Analysis runs (the agent's own code and output)"]
+    L += ["---", "## Appendix A: Analysis runs (the agent's own code and output)"]
     if not runs:
         L.append("_No analysis was run._")
     for rid, r in runs.items():
         out = (r.stdout or "").strip()
         out = out if len(out) < 2500 else out[:2500] + "\n... (truncated; full output in runs/)"
-        L += [f"### {rid} — {r.purpose or 'analysis'} (exit {r.returncode}, {r.seconds}s)",
+        L += [f"### {rid}: {r.purpose or 'analysis'} (exit {r.returncode}, {r.seconds}s)",
               *_fence(r.code.strip()[:4000], "python"), "Output:", *_fence(out or "(no output)")]
         if r.returncode != 0 and r.stderr.strip():
             L += ["Error:", *_fence(r.stderr.strip()[-1500:])]
     stat = d.get("statistics_check") or []
     if d["guards"] or d["discarded_citations"] or stat:
-        L += ["", "## Appendix B — Automatic checks"]
+        L += ["", "## Appendix B: Automatic checks"]
         L += [f"- {g}" for g in d["guards"]]
         for c in d["discarded_citations"]:
             L.append(f"- discarded citation `{c.get('source')} {c.get('locator')}`: {c.get('note')}")
@@ -282,9 +278,9 @@ def render_markdown(d: dict, runs: dict, meta: dict | None = None) -> str:
             L.append(f"- statistics check (p-value recomputed from each reported test statistic): {len(stat)} "
                      f"found, {len(stat) - len(bad)} consistent, {len(bad)} inconsistent")
             for s in bad:
-                L.append(f"  - {s['source']} p.{s['page']}: \"{_md_escape(s['quote'])}\" — recomputed p = "
+                L.append(f"  - {s['source']} p.{s['page']}: \"{_md_escape(s['quote'])}\", recomputed p = "
                          f"{s['computed_p']:.4g}" + ("; changes the significance decision" if s["decision_error"]
                                                      else "") + (f"; {s['note']}" if s.get("note") else ""))
     if meta:
-        L += ["", "## Appendix C — Run details", *_fence(json.dumps(meta, indent=1, ensure_ascii=False), "json")]
+        L += ["", "## Appendix C: Run details", *_fence(json.dumps(meta, indent=1, ensure_ascii=False), "json")]
     return "\n".join(L) + "\n"

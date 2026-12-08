@@ -30,15 +30,15 @@ for pkg in ('anthropic', 'pdfplumber', 'openpyxl', 'xlrd', 'rdata', 'pyarrow', '
 print('Code loaded from', os.path.dirname(p))"""
 
 CELLS = [
-    ("md", """# AI reviewer that reproduces scientific papers — AI Robotix Hackathon
+    ("md", """# Claim Tracer: an AI reviewer that tries to reproduce scientific papers (AI Robotix Hackathon)
 For every paper in the collection the agent reads `paper.pdf`, `README.md`, `data/` and `supplements/`,
-**re-runs the analysis in Python**, compares its numbers with the reported ones and writes a review dossier in which
-every finding cites its exact source (file + page or line, or the analysis run). Then it writes a collection summary.
+re-runs the analysis in Python, compares its numbers with the reported ones and writes a review dossier in which
+every finding cites its source (file and page or line, or the analysis run). Then it writes a collection summary.
 
-**Setup (right panel):**
-1. *Add Input* → the competition dataset (`AI_Robotix_Hackathon_Papers`) and the `claim-tracer-src` dataset (this code).
-2. *Add-ons → Secrets* → add `ANTHROPIC_API_KEY` and tick it for this notebook. Without it the free local model (Qwen2.5-7B, needs GPU T4) is used.
-3. *Settings* → **Internet ON** (only to reach the Claude API; the agent itself has no web access and only uses the supplied files)."""),
+Setup, in the right panel:
+1. In *Add Input*, add the competition dataset (`AI_Robotix_Hackathon_Papers`) and the `claim-tracer-src` dataset (this code).
+2. In *Add-ons > Secrets*, add `ANTHROPIC_API_KEY` and tick it for this notebook. Without it the free local model (Qwen2.5-7B, needs GPU T4) is used.
+3. In *Settings*, turn Internet on. It is only used to reach the Claude API; the agent itself has no web access and only uses the supplied files."""),
     ("code", "# 1) Load the code\n" + FIND_CODE),
     ("code", """# 2) API key from Kaggle Secrets (never written in the notebook)
 try:
@@ -71,7 +71,7 @@ from IPython.display import Markdown, display
 display(Markdown(open('/kaggle/working/outputs/collection_summary.md', encoding='utf-8').read()))
 for f in sorted(glob.glob('/kaggle/working/outputs/dossiers/*.md'))[:1]:
     display(Markdown(open(f, encoding='utf-8').read()))"""),
-    ("code", """# 6) Download everything (Output tab → outputs.zip)
+    ("code", """# 6) Download everything (outputs.zip, in the Output tab)
 shutil.make_archive('/kaggle/working/outputs', 'zip', '/kaggle/working/outputs')
 print('outputs.zip ready')"""),
 ]

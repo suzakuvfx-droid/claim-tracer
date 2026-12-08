@@ -1,4 +1,4 @@
-# Review dossier — 03_Lindqvist_2022
+# Review dossier: 03_Lindqvist_2022
 **Review and reproduction: Static Calibration of Three Steel Springs (Lindqvist 2022)**
 
 **Recommendation:** Reject (confidence: High)  
@@ -10,75 +10,89 @@ The paper reports static calibration of three steel springs (A, B, C) loaded wit
 
 ## 2. Main claims
 C1. The calibration used ten masses from 0 to 900 g for each of three springs.  
-   ↳ stated at: [03_Lindqvist_2022 · paper.md p.1 · "ten masses from 0 to 900 g"] ✓
+   Stated at: [03_Lindqvist_2022 · paper.md p.1 · "ten masses from 0 to 900 g"] ✓
 C2. Spring A has k = 244.4 N/m with R2 = 1.0000.  
-   ↳ stated at: [03_Lindqvist_2022 · paper.md p.1 · "| A | 244.4 | 1.0000 |"] ✓
+   Stated at: [03_Lindqvist_2022 · paper.md p.1 · "| A | 244.4 | 1.0000 |"] ✓
 C3. Spring B has k = 521.8 N/m with R2 = 0.9999.  
-   ↳ stated at: [03_Lindqvist_2022 · paper.md p.1 · "| B | 521.8 | 0.9999 |"] ✓
+   Stated at: [03_Lindqvist_2022 · paper.md p.1 · "| B | 521.8 | 0.9999 |"] ✓
 C4. Spring C has k = 51.1 N/m with R2 = 0.9993.  
-   ↳ stated at: [03_Lindqvist_2022 · paper.md p.1 · "| C | 51.1 | 0.9993 |"] ✓
+   Stated at: [03_Lindqvist_2022 · paper.md p.1 · "| C | 51.1 | 0.9993 |"] ✓
 C5. All three springs obey Hooke's law, with R2 > 0.999 for every spring.  
-   ↳ stated at: [03_Lindqvist_2022 · paper.md p.1 · "All three springs obey Hooke's law (R2 > 0.999 for every spring)"] ✓
+   Stated at: [03_Lindqvist_2022 · paper.md p.1 · "All three springs obey Hooke's law (R2 > 0.999 for every spring)"] ✓
 C6. The spring constants lie between 51.1 and 521.8 N/m.  
-   ↳ stated at: [03_Lindqvist_2022 · paper.md p.1 · "spring constants between 51.1 and 521.8 N/m"] ✓
+   Stated at: [03_Lindqvist_2022 · paper.md p.1 · "spring constants between 51.1 and 521.8 N/m"] ✓
 C7. All three springs can be used as linear force sensors over the full 0-900 g range.  
-   ↳ stated at: [03_Lindqvist_2022 · paper.md p.1 · "so the springs can be used as linear force sensors over the full 0-900 g range"] ✓
+   Stated at: [03_Lindqvist_2022 · paper.md p.1 · "so the springs can be used as linear force sensors over the full 0-900 g range"] ✓
 
 ## 3. Evidence check
 
 | Claim | Verdict | Reproduction | Reported | Reproduced |
 |---|---|---|---|---|
-| C1 | ✅ Supported | ✅ Verified | Ten masses, 0 to 900 g | 10 masses, min 0 g, max 900 g (100 g steps) |
-| C2 | ✅ Supported | ✅ Verified | k = 244.4 N/m, R2 = 1.0000 | k = 244.4 N/m, R2 = 1.0000 |
-| C3 | 🟡 Partially supported | ❌ Contradicted | k = 521.8 N/m, R2 = 0.9999 | k = 512.8 N/m (SE 1.48), R2 = 0.9999 |
-| C4 | 🟡 Partially supported | ❌ Contradicted | k = 51.1 N/m, R2 = 0.9993 | k = 51.1 N/m, R2 = 0.9868 |
-| C5 | ❌ Not supported | ❌ Contradicted | R2 > 0.999 for every spring; all obey Hooke's law | R2 = 1.0000 (A), 0.9999 (B), 0.9868 (C); C is strongly non-linear |
-| C6 | 🟡 Partially supported | ❌ Contradicted | 51.1 to 521.8 N/m | 51.1 to 512.8 N/m |
-| C7 | 🟡 Partially supported | ❌ Contradicted | All three springs usable as linear force sensors over 0-900 g | Max linear-calibration force error: A 0.2%, B 0.6%, C 6.7% of full scale |
+| C1 | Supported | Verified | Ten masses, 0 to 900 g | 10 masses, min 0 g, max 900 g (100 g steps) |
+| C2 | Supported | Verified | k = 244.4 N/m, R2 = 1.0000 | k = 244.4 N/m, R2 = 1.0000 |
+| C3 | Partially supported | Contradicted | k = 521.8 N/m, R2 = 0.9999 | k = 512.8 N/m (SE 1.48), R2 = 0.9999 |
+| C4 | Partially supported | Contradicted | k = 51.1 N/m, R2 = 0.9993 | k = 51.1 N/m, R2 = 0.9868 |
+| C5 | Not supported | Contradicted | R2 > 0.999 for every spring; all obey Hooke's law | R2 = 1.0000 (A), 0.9999 (B), 0.9868 (C); C is strongly non-linear |
+| C6 | Partially supported | Contradicted | 51.1 to 521.8 N/m | 51.1 to 512.8 N/m |
+| C7 | Partially supported | Contradicted | All three springs usable as linear force sensors over 0-900 g | Max linear-calibration force error: A 0.2%, B 0.6%, C 6.7% of full scale |
 
-**C1 — Supported / Verified.** The mass vector in data/loading.mat has ten values from 0 to 900 g, as described.
+**C1: Supported / Verified.** The mass vector in data/loading.mat has ten values from 0 to 900 g, as described.
 Evidence: [03_Lindqvist_2022 · paper.md p.1 · "ten masses from 0 to 900 g"] ✓; [03_Lindqvist_2022 · analysis run R2 · "n masses 10 min 0.0 max 900.0"] ✓
 
-**C2 — Supported / Verified.** A Python re-implementation of fit_springs.m (first-order polyfit of F on x in metres, centred R2) matches both numbers to the reported rounding. A quadratic term is not significant, so spring A is linear.
+**C2: Supported / Verified.** A Python re-implementation of fit_springs.m (first-order polyfit of F on x in metres, centred R2) matches both numbers to the reported rounding. A quadratic term is not significant, so spring A is linear.
 Evidence: [03_Lindqvist_2022 · paper.md p.1 · "| A | 244.4 | 1.0000 |"] ✓; [03_Lindqvist_2022 · code/fit_springs.m L6-L7 · "p = polyfit(x, F, 1);"] ✓; [03_Lindqvist_2022 · analysis run R2 · "A: recomputed k = 244.4 N/m, R2 = 1.0000"] ✓; [03_Lindqvist_2022 · analysis run R1 · "quad term t=0.029 p=0.9776"] ✓
 
-**C3 — Partially supported / Contradicted.** R2 reproduces, but the slope from the authors' own method is 512.8, not 521.8 N/m. The 9.0 N/m gap is about six standard errors, so it is not rounding. Through-origin and inverse-regression variants also give about 513. The pattern suggests a digit transposition, but that is my inference, not something the files document.
+**C3: Partially supported / Contradicted.** R2 reproduces, but the slope from the authors' own method is 512.8, not 521.8 N/m. The 9.0 N/m gap is about six standard errors, so it is not rounding. Through-origin and inverse-regression variants also give about 513. The pattern suggests a digit transposition, but that is my inference, not something the files document.
 Evidence: [03_Lindqvist_2022 · paper.md p.1 · "| B | 521.8 | 0.9999 |"] ✓; [03_Lindqvist_2022 · analysis run R2 · "B: recomputed k = 512.8 N/m, R2 = 0.9999 | reported k = 521.8"] ✓; [03_Lindqvist_2022 · analysis run R1 · "k=512.8282 N/m intercept=0.00366 R2=0.999934 se=1.4752"] ✓; [03_Lindqvist_2022 · analysis run R1 · "B through origin: k=513.1304"] ✓; [03_Lindqvist_2022 · analysis run R1 · "B x~F: 1/slope=512.8622"] ✓
 
-**C4 — Partially supported / Contradicted.** The slope reproduces, but the R2 from the authors' formula on the full ten-point linear fit is 0.9868, not 0.9993. Values near 0.9993 appear only for a quadratic fit or for three-point sub-ranges, neither of which is the method described. The single k is also only a range-average, because the spring is non-linear (see C5).
+**C4: Partially supported / Contradicted.** The slope reproduces, but the R2 from the authors' formula on the full ten-point linear fit is 0.9868, not 0.9993. Values near 0.9993 appear only for a quadratic fit or for three-point sub-ranges, neither of which is the method described. The single k is also only a range-average, because the spring is non-linear (see C5).
 Evidence: [03_Lindqvist_2022 · paper.md p.1 · "| C | 51.1 | 0.9993 |"] ✓; [03_Lindqvist_2022 · analysis run R2 · "C: recomputed k = 51.1 N/m, R2 = 0.9868 | reported k = 51.1, R2 = 0.9993"] ✓; [03_Lindqvist_2022 · analysis run R2 · "C: quadratic F~x fit R2 = 0.9994"] ✓; [03_Lindqvist_2022 · analysis run R2 · "C subrange 3 6 k=54.1 R2=0.9993"] ✓
 
-**C5 — Not supported / Contradicted.** The claim holds for A and B but fails for C. Spring C softens under load: extension per 100 g more than doubles across the range, local stiffness falls monotonically from about 81 to 38 N/m, linear-fit residuals are U-shaped with RMS 6.3 mm against a 0.01 mm gauge, and a quadratic term is overwhelmingly significant. A quadratic fit brings residuals down to the A/B noise level.
+**C5: Not supported / Contradicted.** The claim holds for A and B but fails for C. Spring C softens under load: extension per 100 g more than doubles across the range, local stiffness falls monotonically from about 81 to 38 N/m, linear-fit residuals are U-shaped with RMS 6.3 mm against a 0.01 mm gauge, and a quadratic term is overwhelmingly significant. A quadratic fit brings residuals down to the A/B noise level.
 Evidence: [03_Lindqvist_2022 · paper.md p.1 · "All three springs obey Hooke's law (R2 > 0.999 for every spring)"] ✓; [03_Lindqvist_2022 · analysis run R2 · "C R2 > 0.999 for full range? False"] ✓; [03_Lindqvist_2022 · analysis run R2 · "first step = 12.08 mm, last step = 25.91 mm; ratio last/first = 2.15"] ✓; [03_Lindqvist_2022 · analysis run R1 · "local k (N/m): [81.2 71.5 63.5 56.8 51.7 47.7 43.6 40.7 37.9]"] ✓; [03_Lindqvist_2022 · analysis run R2 · "RMS = 6.288 mm; max|res| = 10.41 mm"] ✓; [03_Lindqvist_2022 · analysis run R1 · "quad term t=486.180 p=4.113e-17"] ✓; [03_Lindqvist_2022 · analysis run R2 · "C: quadratic x~F fit R2 = 1.000000; RMS resid = 0.034 mm"] ✓
 
-**C6 — Partially supported / Contradicted.** The lower bound reproduces. The upper bound carries over the Table 1 error for spring B. The lower bound also comes from the non-linear spring C, where the fitted k depends on the load range used.
+**C6: Partially supported / Contradicted.** The lower bound reproduces. The upper bound carries over the Table 1 error for spring B. The lower bound also comes from the non-linear spring C, where the fitted k depends on the load range used.
 Evidence: [03_Lindqvist_2022 · paper.md p.1 · "spring constants between 51.1 and 521.8 N/m"] ✓; [03_Lindqvist_2022 · analysis run R2 · "recomputed range of k: 51.1 to 512.8 N/m"] ✓
 
-**C7 — Partially supported / Contradicted.** A and B are adequately linear. For C a linear calibration gives force errors up to 0.59 N (6.7% of full scale) and a spurious 0.59 N intercept at zero load, so it cannot serve as a linear sensor over the full range.
+**C7: Partially supported / Contradicted.** A and B are adequately linear. For C a linear calibration gives force errors up to 0.59 N (6.7% of full scale) and a spurious 0.59 N intercept at zero load, so it cannot serve as a linear sensor over the full range.
 Evidence: [03_Lindqvist_2022 · paper.md p.1 · "so the springs can be used as linear force sensors over the full 0-900 g range"] ✓; [03_Lindqvist_2022 · analysis run R2 · "A: max |F - Fhat| = 0.016 N = 0.2% of full scale"] ✓; [03_Lindqvist_2022 · analysis run R2 · "B: max |F - Fhat| = 0.049 N = 0.6% of full scale"] ✓; [03_Lindqvist_2022 · analysis run R2 · "C: max |F - Fhat| = 0.588 N = 6.7% of full scale"] ✓; [03_Lindqvist_2022 · analysis run R1 · "C F~x with intercept: k=51.1124 N/m intercept=0.58944 R2=0.986816"] ✓
 
 ## 4. Data and code check
 ### Verified
-- data/loading.mat loads and contains ten masses (0-900 g) and three extension vectors, as the README and paper describe. — [03_Lindqvist_2022 · analysis run R2 · "n masses 10 min 0.0 max 900.0"] ✓
-- Spring A: k and R2 reproduce exactly with a Python re-implementation of fit_springs.m. — [03_Lindqvist_2022 · analysis run R2 · "A: recomputed k = 244.4 N/m, R2 = 1.0000"] ✓
-- Spring B R2 (0.9999) and spring C k (51.1 N/m) reproduce. — [03_Lindqvist_2022 · analysis run R2 · "B: recomputed k = 512.8 N/m, R2 = 0.9999"] ✓; [03_Lindqvist_2022 · analysis run R2 · "C: recomputed k = 51.1 N/m, R2 = 0.9868"] ✓
+- data/loading.mat loads and contains ten masses (0-900 g) and three extension vectors, as the README and paper describe.  
+  Evidence: [03_Lindqvist_2022 · analysis run R2 · "n masses 10 min 0.0 max 900.0"] ✓
+- Spring A: k and R2 reproduce exactly with a Python re-implementation of fit_springs.m.  
+  Evidence: [03_Lindqvist_2022 · analysis run R2 · "A: recomputed k = 244.4 N/m, R2 = 1.0000"] ✓
+- Spring B R2 (0.9999) and spring C k (51.1 N/m) reproduce.  
+  Evidence: [03_Lindqvist_2022 · analysis run R2 · "B: recomputed k = 512.8 N/m, R2 = 0.9999"] ✓; [03_Lindqvist_2022 · analysis run R2 · "C: recomputed k = 51.1 N/m, R2 = 0.9868"] ✓
 ### Failed / does not match
-- Spring B k: the paper reports 521.8 N/m; the shared data and code give 512.8 N/m. — [03_Lindqvist_2022 · paper.md p.1 · "| B | 521.8 | 0.9999 |"] ✓; [03_Lindqvist_2022 · analysis run R2 · "diff k = -9.0, diff R2 = 0.0000"] ✓
-- Spring C R2: the paper reports 0.9993; the shared data and code give 0.9868. — [03_Lindqvist_2022 · paper.md p.1 · "| C | 51.1 | 0.9993 |"] ✓; [03_Lindqvist_2022 · analysis run R2 · "diff k = 0.0, diff R2 = -0.0125"] ✓
+- Spring B k: the paper reports 521.8 N/m; the shared data and code give 512.8 N/m.  
+  Evidence: [03_Lindqvist_2022 · paper.md p.1 · "| B | 521.8 | 0.9999 |"] ✓; [03_Lindqvist_2022 · analysis run R2 · "diff k = -9.0, diff R2 = 0.0000"] ✓
+- Spring C R2: the paper reports 0.9993; the shared data and code give 0.9868.  
+  Evidence: [03_Lindqvist_2022 · paper.md p.1 · "| C | 51.1 | 0.9993 |"] ✓; [03_Lindqvist_2022 · analysis run R2 · "diff k = 0.0, diff R2 = -0.0125"] ✓
 ### Could not be run or checked
-- The MATLAB script could not be executed in this environment; it was read and re-implemented line by line in Python (first-order polyfit plus centred R2). — [03_Lindqvist_2022 · code/fit_springs.m L7 · "R2 = 1 - sum((F - polyval(p, x)).^2) / sum((F - mean(F)).^2);"] ✓
+- The MATLAB script could not be executed in this environment; it was read and re-implemented line by line in Python (first-order polyfit plus centred R2).  
+  Evidence: [03_Lindqvist_2022 · code/fit_springs.m L7 · "R2 = 1 - sum((F - polyval(p, x)).^2) / sum((F - mean(F)).^2);"] ✓
 
 ## 5. Reporting gaps
 ### Documented problems
-- Table 1 k for spring B (521.8 N/m) does not match the data and code (512.8 N/m), and the abstract's upper bound inherits the error. — [03_Lindqvist_2022 · paper.md p.1 · "spring constants between 51.1 and 521.8 N/m"] ✓; [03_Lindqvist_2022 · analysis run R2 · "recomputed range of k: 51.1 to 512.8 N/m"] ✓
-- Table 1 R2 for spring C (0.9993) does not match the data and code (0.9868), so the statement 'R2 > 0.999 for every spring' in the abstract and results is false. — [03_Lindqvist_2022 · paper.md p.1 · "The linear model fits all three springs closely (R2 > 0.999)"] ✓; [03_Lindqvist_2022 · analysis run R2 · "C R2 > 0.999 for full range? False"] ✓
-- Spring C shows strong, systematic curvature, so the Hooke's-law and linear-sensor conclusions do not hold for it. R2 alone is a weak linearity test, and the paper shows no residual analysis. — [03_Lindqvist_2022 · analysis run R2 · "C: x~F linear fit residuals (mm): [10.36  3.5  -1.73 -5.22 -6.9  -6.87 -5.26 -1.72  3.44 10.41]"] ✓; [03_Lindqvist_2022 · analysis run R1 · "local k (N/m): [81.2 71.5 63.5 56.8 51.7 47.7 43.6 40.7 37.9]"] ✓
-- The stored extensions are not rounded to the stated 0.01 mm gauge resolution, and the scatter for A and B (RMS about 0.04 mm) is several times that resolution. The file may therefore not hold raw gauge readings. — [03_Lindqvist_2022 · paper.md p.1 · "dial gauge (resolution 0.01 mm)"] ✓; [03_Lindqvist_2022 · analysis run R2 · "A: values rounded to 0.01 mm? False"] ✓; [03_Lindqvist_2022 · analysis run R2 · "RMS = 0.045 mm; max|res| = 0.10 mm"] ✓
-- The code fits a slope plus intercept, but intercepts are never reported. For spring C the intercept is far from zero (0.59 N at zero load). — [03_Lindqvist_2022 · code/fit_springs.m L1 · "F = k * x + b"] ✓; [03_Lindqvist_2022 · analysis run R1 · "C F~x with intercept: k=51.1124 N/m intercept=0.58944 R2=0.986816"] ✓
+- Table 1 k for spring B (521.8 N/m) does not match the data and code (512.8 N/m), and the abstract's upper bound inherits the error.  
+  Evidence: [03_Lindqvist_2022 · paper.md p.1 · "spring constants between 51.1 and 521.8 N/m"] ✓; [03_Lindqvist_2022 · analysis run R2 · "recomputed range of k: 51.1 to 512.8 N/m"] ✓
+- Table 1 R2 for spring C (0.9993) does not match the data and code (0.9868), so the statement 'R2 > 0.999 for every spring' in the abstract and results is false.  
+  Evidence: [03_Lindqvist_2022 · paper.md p.1 · "The linear model fits all three springs closely (R2 > 0.999)"] ✓; [03_Lindqvist_2022 · analysis run R2 · "C R2 > 0.999 for full range? False"] ✓
+- Spring C shows strong, systematic curvature, so the Hooke's-law and linear-sensor conclusions do not hold for it. R2 alone is a weak linearity test, and the paper shows no residual analysis.  
+  Evidence: [03_Lindqvist_2022 · analysis run R2 · "C: x~F linear fit residuals (mm): [10.36  3.5  -1.73 -5.22 -6.9  -6.87 -5.26 -1.72  3.44 10.41]"] ✓; [03_Lindqvist_2022 · analysis run R1 · "local k (N/m): [81.2 71.5 63.5 56.8 51.7 47.7 43.6 40.7 37.9]"] ✓
+- The stored extensions are not rounded to the stated 0.01 mm gauge resolution, and the scatter for A and B (RMS about 0.04 mm) is several times that resolution. The file may therefore not hold raw gauge readings.  
+  Evidence: [03_Lindqvist_2022 · paper.md p.1 · "dial gauge (resolution 0.01 mm)"] ✓; [03_Lindqvist_2022 · analysis run R2 · "A: values rounded to 0.01 mm? False"] ✓; [03_Lindqvist_2022 · analysis run R2 · "RMS = 0.045 mm; max|res| = 0.10 mm"] ✓
+- The code fits a slope plus intercept, but intercepts are never reported. For spring C the intercept is far from zero (0.59 N at zero load).  
+  Evidence: [03_Lindqvist_2022 · code/fit_springs.m L1 · "F = k * x + b"] ✓; [03_Lindqvist_2022 · analysis run R1 · "C F~x with intercept: k=51.1124 N/m intercept=0.58944 R2=0.986816"] ✓
 ### Missing information
-- No uncertainties are given for k. My recomputed slope standard errors are about 0.28 (A), 1.48 (B) and 2.09 (C) N/m. — [03_Lindqvist_2022 · analysis run R1 · "A F~x with intercept: k=244.4460 N/m intercept=0.00957 R2=0.999990 se=0.2752"] ✓; [03_Lindqvist_2022 · analysis run R1 · "C F~x with intercept: k=51.1124 N/m intercept=0.58944 R2=0.986816 se=2.0888"] ✓
-- The methods do not mention repeat loadings, unloading or hysteresis runs, mass tolerances, preload or zero-reading procedure, or temperature. — [03_Lindqvist_2022 · paper.md p.1 · "Masses were hung from each spring and the extension was read with a dial gauge (resolution 0.01 mm)."] ✓
-- No residual plots or linearity criterion beyond R2 are given, and there is no spring geometry or rated load range that could help explain spring C's softening. — [03_Lindqvist_2022 · paper.md p.1 · "The linear model fits all three springs closely (R2 > 0.999)"] ✓
+- No uncertainties are given for k. My recomputed slope standard errors are about 0.28 (A), 1.48 (B) and 2.09 (C) N/m.  
+  Evidence: [03_Lindqvist_2022 · analysis run R1 · "A F~x with intercept: k=244.4460 N/m intercept=0.00957 R2=0.999990 se=0.2752"] ✓; [03_Lindqvist_2022 · analysis run R1 · "C F~x with intercept: k=51.1124 N/m intercept=0.58944 R2=0.986816 se=2.0888"] ✓
+- The methods do not mention repeat loadings, unloading or hysteresis runs, mass tolerances, preload or zero-reading procedure, or temperature.  
+  Evidence: [03_Lindqvist_2022 · paper.md p.1 · "Masses were hung from each spring and the extension was read with a dial gauge (resolution 0.01 mm)."] ✓
+- No residual plots or linearity criterion beyond R2 are given, and there is no spring geometry or rated load range that could help explain spring C's softening.  
+  Evidence: [03_Lindqvist_2022 · paper.md p.1 · "The linear model fits all three springs closely (R2 > 0.999)"] ✓
 
 ## 6. Questions for the authors
 1. Running fit_springs.m on data/loading.mat gives k = 512.8 N/m for spring B, not 521.8. Is the Table 1 value a transcription error, or was a different dataset or fit used?
@@ -88,7 +102,7 @@ Evidence: [03_Lindqvist_2022 · paper.md p.1 · "so the springs can be used as l
 5. Can you report uncertainties on k, the fitted intercepts, and residual plots, and restrict the linear-sensor claim to springs and load ranges where linearity actually holds?
 
 ## 7. Recommendation
-**Reject** — confidence **High**.
+**Reject**, confidence **High**.
 
 Rubric criterion (the first that holds): _Reject: the main conclusion is contradicted by the paper's own data or by the reproduction_  
 Central claims: C5, C7, C4
@@ -98,8 +112,8 @@ The main conclusion is that all three springs obey Hooke's law (C5) and can serv
 _Investigating agent's own recommendation: Reject (confidence High). Criterion used: the main conclusion is contradicted by the paper's own data and by the reproduction. The central claims are that all three springs obey Hooke's law with R2 > 0.999 (C5) and can be used as linear force sensors over 0-900 g (C7). Both fail for spring C, which has R2 = 0.9868 and stiffness falling from about 81 to 38 N/m. In addition, the reported k for spring B (521.8 N/m) is contradicted by the data (512.8 N/m). Every central claim was recomputed from the shared data, so confidence is high._
 
 ---
-## Appendix A — Analysis runs (the agent's own code and output)
-### R1 — Load loading.mat, refit spring constants and R2 for A, B, C, check linearity (exit 0, 9.7s)
+## Appendix A: Analysis runs (the agent's own code and output)
+### R1: Load loading.mat, refit spring constants and R2 for A, B, C, check linearity (exit 0, 9.7s)
 ```python
 import scipy.io, numpy as np
 from scipy import stats
@@ -199,7 +213,7 @@ C ext_mm [-3.56656686e-02  1.20415211e+01  2.57567998e+01  4.12088344e+01
   qu
 ... (truncated; full output in runs/)
 ```
-### R2 — Exact re-implementation of fit_springs.m; compare with Table 1; quantify nonlinearity of spring C (exit 0, 1.59s)
+### R2: Exact re-implementation of fit_springs.m; compare with Table 1; quantify nonlinearity of spring C (exit 0, 1.59s)
 ```python
 import scipy.io, numpy as np
 d=scipy.io.loadmat('data/loading.mat')
@@ -269,7 +283,7 @@ C subrange 7 10 k=39.2 R2=0.9996
 C R2 > 0.999 for full range? False
 ```
 
-## Appendix C — Run details
+## Appendix C: Run details
 ```json
 {
  "paper_id": "03_Lindqvist_2022",

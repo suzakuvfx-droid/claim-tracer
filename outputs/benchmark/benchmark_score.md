@@ -10,11 +10,11 @@
 | 04_Tanaka_2021 | climate science | .zip of CSV files | 0 / 0 | 1 | Accept (Accept or Minor revision) | $0.51 | 88 s |
 
 ## Planted errors
-- ✅ **01-E1** p = .021 is impossible for t(58) = 1.60 (two-sided p = 0.115); the effect is not significant, so the main conclusion fails
-- ✅ **01-E2** manipulation-check mean 4.99 is impossible for integer data with n = 30 (GRIM); the data give 5.000
-- ✅ **02-E1** abstract and text report 1.51 percentage points per dollar, double the Table 2 coefficient (-0.75) that the data reproduce
-- ✅ **03-E1** spring B constant reported as 521.8 N/m; the data give 512.8 N/m (transposed digits)
-- ✅ **03-E2** spring C is not linear: R2 = 0.9868, not > 0.999 as claimed (Table 1 reports 0.9993)
+- found: **01-E1** p = .021 is impossible for t(58) = 1.60 (two-sided p = 0.115); the effect is not significant, so the main conclusion fails
+- found: **01-E2** manipulation-check mean 4.99 is impossible for integer data with n = 30 (GRIM); the data give 5.000
+- found: **02-E1** abstract and text report 1.51 percentage points per dollar, double the Table 2 coefficient (-0.75) that the data reproduce
+- found: **03-E1** spring B constant reported as 521.8 N/m; the data give 512.8 N/m (transposed digits)
+- found: **03-E2** spring C is not linear: R2 = 0.9868, not > 0.999 as claimed (Table 1 reports 0.9993)
 
 ## Other flags (read by hand: false alarm or real extra finding)
 - 01_Rivera_2024: C5: reported A two-minute gratitude exercise significantly increased prosocial intentions | reproduced Positive but non-significant difference (p = .115); age-adjusted p = .167; excluding the one ceiling score p = .195; power at observed d = 0.35 | The conclusion rests entirely on the significance of the primary test (C4), which does not hold in the shared data. My own robustness checks (not in th
