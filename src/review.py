@@ -16,13 +16,12 @@ from __future__ import annotations
 import argparse
 import json
 import platform
+import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from importlib import metadata
 from pathlib import Path
-
-import re
 
 from .agent import ReviewDeclined, make_agent
 from .agent_tools import Run, Toolbox
@@ -67,7 +66,7 @@ def _load_runs(folder: Path) -> dict:
             continue
         first, _, rest = txt.partition("\n")
         m = re.match(r"exit code: (-?\d+)\s+\(([\d.]+)s\)", first)
-        body = rest[len("--- stdout ---\n"):] if rest.startswith("--- stdout ---\n") else rest
+        body = rest.removeprefix("--- stdout ---\n")
         stdout, sep, stderr = body.rpartition("\n--- stderr ---\n")
         if not sep:  # truncated file: keep what is there as output
             stdout, stderr = body, ""
@@ -129,7 +128,7 @@ def _markdown(d: dict, runs: dict, meta: dict) -> str:
     """The dossier is already paid for: a rendering bug must not lose it (or make the next run pay again)."""
     try:
         return render_markdown(d, runs, meta)
-    except Exception as e:
+    except Exception as e:  # the paid dossier is kept as raw JSON instead  # noqa: BLE001
         print(f"[{meta.get('paper_id')}] markdown rendering failed ({type(e).__name__}: {e}); writing raw JSON",
               flush=True)
         return (f"# {d.get('title') or meta.get('paper_id')}\n\n(Markdown rendering failed: {type(e).__name__}: {e}. "
@@ -220,7 +219,7 @@ def review_paper(bundle, agent, cfg: Config, out: Path) -> tuple[dict, dict, Usa
                 _write_paper(out, d, meta, toolbox.calls, toolbox.runs, save_runs=False)
         except SystemExit:
             raise
-        except Exception as e:  # keep going: the JSON/runs written so far stay on disk
+        except Exception as e:  # keep going: the JSON/runs written so far stay on disk  # noqa: BLE001
             print(f"[{bundle.paper_id}] could not write all outputs: {type(e).__name__}: {e}", flush=True)
             d.setdefault("error", f"output writing failed: {type(e).__name__}: {e}")
         status = f"error: {d['error']}" if d.get("error") else "ok"
@@ -271,7 +270,7 @@ def _reverify_reused(done: tuple[dict, dict, Usage], bundle, out: Path):
 def _redecide_reused(done: tuple[dict, dict, Usage], agent, cfg: Config, out: Path, paid: bool):
     """A reused dossier made before the rubric existed gets the rubric decision alone: the investigation is not
     repeated or paid again, only one short request."""
-    d, meta, used = done
+    d, meta, _used = done
     if has_rubric_decision(d) or not cfg.decision_step or not hasattr(agent, "complete_json"):
         return done
     pid = d["paper_id"]
@@ -297,7 +296,7 @@ def _redecide_reused(done: tuple[dict, dict, Usage], agent, cfg: Config, out: Pa
         saved = json.loads((out / "dossiers" / f"{pid}.json").read_text(encoding="utf-8"))
         _write_paper(out, d, saved_meta, saved.get("tool_calls") or [], _load_runs(out / "runs" / pid),
                      save_runs=False)
-    except Exception as e:
+    except Exception as e:  # rewriting is best effort: the run goes on  # noqa: BLE001
         print(f"[{pid}] could not rewrite the dossier after the decision: {type(e).__name__}: {e}", flush=True)
     if cfg.verbose:
         print(f"[{pid}] rubric decision on the reused dossier | ${dec_usage.cost_usd:.2f} | {_decision_note(d)}",

@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.collection import short_id  # noqa: E402
+from src.collection import short_id
 
 FLAG_VERDICTS = {"Not supported", "Partially supported"}
 
@@ -87,9 +87,9 @@ def score(out: Path, key: Path) -> dict:
 def render(result: dict) -> str:
     t = result["total"]
     L = ["# Benchmark score (synthetic papers with planted errors)", "",
-         f"**Planted errors found: {t['found']} of {t['planted_errors']}** · decisions as expected: "
-         f"{t['decisions_as_expected']} of {t['papers_scored']} · flags on the error-free control paper: "
-         f"{t['control_false_alarm_candidates']}", "",
+         (f"**Planted errors found: {t['found']} of {t['planted_errors']}** · decisions as expected: "
+          f"{t['decisions_as_expected']} of {t['papers_scored']} · flags on the error-free control paper: "
+          f"{t['control_false_alarm_candidates']}"), "",
          "| Paper | Field | Data format | Planted errors found | Other flags | Decision (expected) | Cost | Time |",
          "|---|---|---|---|---|---|---|---|"]
     for r in result["papers"]:

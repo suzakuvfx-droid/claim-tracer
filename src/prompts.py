@@ -13,11 +13,11 @@ DECISION_CRITERIA = [
     "Reject: the main conclusion is contradicted by the paper's own data or by the reproduction",
     "Major revision: a central reported number is contradicted beyond rounding",
     "Major revision: the test behind a central result is not identified or does not reproduce the reported statistic",
-    "Major revision: the design or analysis of a central result can bias or inflate it, and the paper does not rule "
-    "this out",
+    ("Major revision: the design or analysis of a central result can bias or inflate it, and the paper does not "
+     "rule this out"),
     "Accept: the central claims reproduce and only trivial issues remain",
-    "Minor revision: the central claims hold; problems are limited to non-central claims, wording, labels, "
-    "text-table mismatches that change no conclusion, or details that can be added without new analysis",
+    ("Minor revision: the central claims hold; problems are limited to non-central claims, wording, labels, "
+     "text-table mismatches that change no conclusion, or details that can be added without new analysis"),
 ]
 DECISION_RULES = (
     "Decision rubric (the same for every paper):\n"
@@ -126,7 +126,8 @@ def task_message(bundle, file_listing: str, paper_text: str | None) -> str:
         parts += ["", "Paper text (the PDF is not attached; page markers give the PDF page numbers):", paper_text]
     else:
         parts += ["", f"The paper is attached as a PDF ({bundle.n_pages} pages)."]
-    from .citations import scanned_pdf  # local imports keep prompts.py free of module-level package imports
+    # local imports keep prompts.py free of module-level package imports
+    from .citations import scanned_pdf
     from .statcheck import check_bundle, summary_for_prompt
 
     stat_note = summary_for_prompt(check_bundle(bundle))
@@ -135,9 +136,9 @@ def task_message(bundle, file_listing: str, paper_text: str | None) -> str:
 
     pages = bundle.page_text.get(bundle.paper_file.name, []) if bundle.paper_file else []
     if scanned_pdf(pages):
-        parts += ["", "Note: this PDF is a scan with little or no text layer. read_file and search cannot see the "
-                      "text of its image pages: read them in the attached PDF and cite them as p.N with a short "
-                      "quote (quotes on scanned pages are accepted without the automatic check)."]
+        parts += ["", ("Note: this PDF is a scan with little or no text layer. read_file and search cannot see "
+                       "the text of its image pages: read them in the attached PDF and cite them as p.N with a "
+                       "short quote (quotes on scanned pages are accepted without the automatic check).")]
     parts += ["", "Review this paper as instructed. Start now."]
     return "\n".join(parts)
 

@@ -29,7 +29,7 @@ _TESTS = {
     "F": re.compile(rf"(?<![\w.])F\s*\(\s*(?P<df1>\d+(?:\.\d+)?)\s*,\s*(?P<df2>\d+(?:\.\d+)?)\s*\)\s*=\s*"
                     rf"(?P<stat>{_POS}){_P}"),
     "chi2": re.compile(rf"(?:(?<![\w.])X\s?2|\bchi-?squared?|\bchi2)\s*\(\s*(?P<df>\d+)(?:\s*,\s*[Nn]\s*=\s*[\d,]+)?"
-                       rf"\s*\)\s*=\s*(?P<stat>{_POS}){_P}", re.I),
+                       rf"\s*\)\s*=\s*(?P<stat>{_POS}){_P}", re.IGNORECASE),
     "r": re.compile(rf"(?<![\w.])r\s*\(\s*(?P<df>\d+)\s*\)\s*=\s*(?P<stat>{_NUM}){_P}"),
     "z": re.compile(rf"(?<![\w.])[zZ]\s*=\s*(?P<stat>{_NUM}){_P}"),
 }

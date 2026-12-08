@@ -7,9 +7,9 @@ from .config import Config
 from .retrieve import tokenize
 from .schema import Claim, EvidenceHit, Verdict
 
-NEG_RE = re.compile(r"\b(?:no|not|never|neither|nor|without|fail(?:ed|s)? to|did not|does not|was not|were not|cannot|unchanged|insignificant|non-?significant)\b", re.I)
-UP_RE = re.compile(r"\b(?:increase[ds]?|higher|improve[ds]?|greater|more|elevated|outperform(?:s|ed)?|enhance[ds]?)\b", re.I)
-DOWN_RE = re.compile(r"\b(?:decrease[ds]?|lower|reduce[ds]?|less|fewer|declined?|worse|underperform(?:s|ed)?)\b", re.I)
+NEG_RE = re.compile(r"\b(?:no|not|never|neither|nor|without|fail(?:ed|s)? to|did not|does not|was not|were not|cannot|unchanged|insignificant|non-?significant)\b", re.IGNORECASE)
+UP_RE = re.compile(r"\b(?:increase[ds]?|higher|improve[ds]?|greater|more|elevated|outperform(?:s|ed)?|enhance[ds]?)\b", re.IGNORECASE)
+DOWN_RE = re.compile(r"\b(?:decrease[ds]?|lower|reduce[ds]?|less|fewer|declined?|worse|underperform(?:s|ed)?)\b", re.IGNORECASE)
 NUM_RE = re.compile(r"\d+(?:\.\d+)?")
 
 
@@ -117,7 +117,7 @@ def normalize_label(raw) -> str | None:
     s = raw.strip().upper().replace(" ", "_").replace("-", "_")
     if s.startswith("SUPPORT"):
         return "SUPPORTS"
-    if s.startswith("CONTRADICT") or s.startswith("REFUTE"):
+    if s.startswith(("CONTRADICT", "REFUTE")):
         return "CONTRADICTS"
     if s in {"NEI", "NOT_ENOUGH_INFO", "NOT_ENOUGH_INFORMATION", "INSUFFICIENT", "NEUTRAL", "UNVERIFIABLE"} or s.startswith("NOT_ENOUGH"):
         return "NOT_ENOUGH_INFO"

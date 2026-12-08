@@ -7,7 +7,13 @@ The investigating agent's own recommendation is kept next to it (agent_recommend
 """
 from __future__ import annotations
 
-from .prompts import CONFIDENCE, DECISION_CRITERIA, DECISION_SCHEMA, DECISION_SYSTEM, decision_message
+from .prompts import (
+    CONFIDENCE,
+    DECISION_CRITERIA,
+    DECISION_SCHEMA,
+    DECISION_SYSTEM,
+    decision_message,
+)
 
 RECOMPUTED = ("Verified", "Contradicted")
 
@@ -22,7 +28,7 @@ def _criterion(v) -> str | None:
             return c
     for c in DECISION_CRITERIA:
         decision = c.split(":", 1)[0].lower()
-        if text == decision or text.startswith(decision + ":") or text.startswith(decision + " "):
+        if text == decision or text.startswith((decision + ":", decision + " ")):
             return c
     return None
 

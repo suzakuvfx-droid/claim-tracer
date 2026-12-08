@@ -9,12 +9,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from src.agent import MockAgent  # noqa: E402
-from src.agent_tools import Toolbox  # noqa: E402
-from src.collection import load_bundle, short_id  # noqa: E402
-from src.config import Config  # noqa: E402
-from src.review import review_collection  # noqa: E402
-from src.statcheck import check_bundle  # noqa: E402
+from src.agent import MockAgent
+from src.agent_tools import Toolbox
+from src.collection import load_bundle, short_id
+from src.config import Config
+from src.review import review_collection
+from src.statcheck import check_bundle
 
 LOAD = {  # one script per paper: the format really opens inside run_python's sandbox
     "01": "import pandas as pd\ndf = pd.read_spss('data/experiment.sav')\nprint('rows', len(df), list(df.columns))",
@@ -35,7 +35,7 @@ def bench(tmp_path_factory):
 
 
 def test_benchmark_has_four_fields_and_the_key_stays_outside(bench):
-    col, key_path, key = bench
+    col, _key_path, key = bench
     assert [p["field"] for p in key["papers"]] == ["psychology", "economics", "physics", "climate science"]
     assert not any(p.suffix == ".json" for p in col.rglob("*"))  # the reviewer can never read the answers
     for p in key["papers"]:

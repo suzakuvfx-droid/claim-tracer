@@ -14,8 +14,14 @@ import json
 from .collection import PaperBundle
 from .config import Config
 from .llm import extract_json
-from .prompts import (DOSSIER_SCHEMA, LOCAL_PROTOCOL, final_instruction, local_final_instruction, system_prompt,
-                      task_message)
+from .prompts import (
+    DOSSIER_SCHEMA,
+    LOCAL_PROTOCOL,
+    final_instruction,
+    local_final_instruction,
+    system_prompt,
+    task_message,
+)
 from .usage import Usage
 
 PRIORITY = {"abstract": 0, "results": 1, "conclusion": 2, "discussion": 3, "methods": 4, "body": 5}
@@ -99,9 +105,9 @@ class ClaudeAgent:
         output_config = {"effort": cfg.claude_effort}
         if schema and self.json_format:
             output_config["format"] = {"type": "json_schema", "schema": schema}
-        kw = dict(model=cfg.claude_model, max_tokens=max_tokens or cfg.claude_max_tokens, system=system,
-                  messages=messages, thinking={"type": "adaptive"}, output_config=output_config,
-                  cache_control={"type": "ephemeral"})
+        kw = {"model": cfg.claude_model, "max_tokens": max_tokens or cfg.claude_max_tokens, "system": system,
+              "messages": messages, "thinking": {"type": "adaptive"}, "output_config": output_config,
+              "cache_control": {"type": "ephemeral"}}
         if tools:
             kw["tools"] = tools if self.eager else [{k: v for k, v in t.items() if k != "eager_input_streaming"}
                                                     for t in tools]
@@ -183,7 +189,7 @@ class ClaudeAgent:
 
         turns, retries, warned = 0, 0, False
         while turns < cfg.agent_max_turns and retries <= 3:
-            msg, err = self._request(messages, system, tools, usage)
+            msg, _err = self._request(messages, system, tools, usage)
             if msg is None:
                 retries += 1
                 note("Your last tool call arrived with malformed JSON input. Send it again with valid JSON "
@@ -223,7 +229,7 @@ class ClaudeAgent:
         structured = cfg.claude_structured_final and self.json_format
         user(final_instruction(cfg.dossier_language, schema_in_text=not structured))
         for _ in range(4):
-            msg, err = self._request(messages, system, tools, usage, schema=DOSSIER_SCHEMA if structured else None)
+            msg, _err = self._request(messages, system, tools, usage, schema=DOSSIER_SCHEMA if structured else None)
             if msg is None:
                 note("Your last reply had a tool call with malformed JSON input. Output the final dossier JSON now.")
                 continue
@@ -301,7 +307,7 @@ class LocalAgent:
         usage.add(cfg.llm_model, {})
         data = extract_json(reply)
         if not isinstance(data, dict):
-            raise RuntimeError("local model did not return a dossier JSON")
+            raise TypeError("local model did not return a dossier JSON")
         return data
 
     def complete_json(self, system: str, user: str, schema: dict, usage: Usage,
@@ -311,7 +317,7 @@ class LocalAgent:
         usage.add(self.cfg.llm_model, {})
         data = extract_json(reply)
         if not isinstance(data, dict):
-            raise RuntimeError("local model did not return a JSON object")
+            raise TypeError("local model did not return a JSON object")
         return data
 
 

@@ -6,7 +6,7 @@ identifiers), then the model writes the summary from the finished dossiers plus 
 from __future__ import annotations
 
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from .prompts import COLLECTION_SCHEMA, COLLECTION_SYSTEM, collection_message
 
@@ -18,14 +18,14 @@ ACCESSION_RES = {
     "ArrayExpress": re.compile(r"\bE-[A-Z]{4}-\d+\b"),
     "SRA/BioProject": re.compile(r"\b(?:PRJ[NED][A-Z]?\d+|[SED]RP\d{5,})\b"),
     # general data repositories (any field); DOIs are compared in lower case
-    "Zenodo": re.compile(r"\b10\.5281/zenodo\.\d+\b", re.I),
-    "Dryad": re.compile(r"\b10\.5061/dryad\.[a-z0-9]+\b", re.I),
-    "figshare": re.compile(r"\b10\.6084/m9\.figshare\.\d+\b", re.I),
-    "Dataverse": re.compile(r"\b10\.7910/DVN/[A-Z0-9]+\b", re.I),
+    "Zenodo": re.compile(r"\b10\.5281/zenodo\.\d+\b", re.IGNORECASE),
+    "Dryad": re.compile(r"\b10\.5061/dryad\.[a-z0-9]+\b", re.IGNORECASE),
+    "figshare": re.compile(r"\b10\.6084/m9\.figshare\.\d+\b", re.IGNORECASE),
+    "Dataverse": re.compile(r"\b10\.7910/DVN/[A-Z0-9]+\b", re.IGNORECASE),
     "ICPSR": re.compile(r"\bICPSR\s?\d{4,}\b"),
-    "PANGAEA": re.compile(r"\b10\.1594/PANGAEA\.\d+\b", re.I),
-    "Mendeley Data": re.compile(r"\b10\.17632/[a-z0-9]+\b", re.I),
-    "OSF": re.compile(r"\bosf\.io/[a-z0-9]{5}\b", re.I),
+    "PANGAEA": re.compile(r"\b10\.1594/PANGAEA\.\d+\b", re.IGNORECASE),
+    "Mendeley Data": re.compile(r"\b10\.17632/[a-z0-9]+\b", re.IGNORECASE),
+    "OSF": re.compile(r"\bosf\.io/[a-z0-9]{5}\b", re.IGNORECASE),
     "PDB": re.compile(r"\bPDB(?:\s+(?:ID|entry|code))?:?\s+([0-9][A-Za-z0-9]{3})\b"),
 }
 # well-known shared datasets and cohorts, matched case-sensitively as whole words (no "COCO" in "cocoa",
@@ -53,7 +53,7 @@ def detect_overlaps(bundles) -> list[dict]:
         for f in b.files:
             if f.sha1 and f.kind in {"data", "supplement"} and f.size > 0:
                 by_hash[f.sha1].add(f"{b.paper_id}:{f.rel}")
-    for h, where in by_hash.items():
+    for where in by_hash.values():
         papers = {w.split(":")[0] for w in where}
         if len(papers) > 1:
             overlaps.append({"type": "identical file", "papers": sorted(papers), "detail": sorted(where)})
@@ -63,7 +63,7 @@ def detect_overlaps(bundles) -> list[dict]:
         text = b.readme + "\n" + "\n".join(c.text for c in b.chunks)
         for name, rx in ACCESSION_RES.items():
             for acc in set(rx.findall(text)):
-                mentions[f"{name} {acc.lower() if rx.flags & re.I else acc}"].add(b.paper_id)
+                mentions[f"{name} {acc.lower() if rx.flags & re.IGNORECASE else acc}"].add(b.paper_id)
         for cohort, rx in _COHORT_RES.items():
             if rx.search(text):
                 mentions[cohort].add(b.paper_id)
@@ -81,7 +81,7 @@ def summarize_collection(dossiers, bundles, agent, usage, cfg, root_docs: str = 
             data = agent.complete_json(COLLECTION_SYSTEM, collection_message(dossiers, overlaps, root_docs,
                                                                               cfg.dossier_language),
                                        COLLECTION_SCHEMA, usage)
-        except Exception as e:
+        except Exception as e:  # the deterministic part is still written  # noqa: BLE001
             print(f"[collection] summary by the model failed ({e}); writing the deterministic part only")
     data = data if isinstance(data, dict) else {}
     out = {"overview": str(data.get("overview", "") or ""), "overlaps_detected": overlaps}
@@ -103,11 +103,10 @@ def render_collection_md(summary: dict, dossiers: list[dict], run_details: dict)
     L += ["| Paper | Recommendation | Verified | Contradicted | Impossible to assess | Citations checked |",
           "|---|---|---|---|---|---|"]
     for d in dossiers:
-        ev = d["evidence_check"]
-        n = lambda v: sum(e["reproduction"] == v for e in ev)
+        n = Counter(e["reproduction"] for e in d["evidence_check"])
         r = d["recommendation"]
-        L.append(f"| {d['paper_id']} | {r['decision']} ({r['confidence']}) | {n('Verified')} | {n('Contradicted')} | "
-                 f"{n('Impossible to assess')} | {d['citation_stats']['valid']}/{d['citation_stats']['valid'] + d['citation_stats']['discarded']} |")
+        L.append(f"| {d['paper_id']} | {r['decision']} ({r['confidence']}) | {n['Verified']} | {n['Contradicted']} | "
+                 f"{n['Impossible to assess']} | {d['citation_stats']['valid']}/{d['citation_stats']['valid'] + d['citation_stats']['discarded']} |")
     L += ["", "## Overview", summary.get("overview") or "_not available_", ""]
     for key, label in (("conflicting_findings", "Conflicting findings across papers"),
                        ("shared_data", "Studies that share data"),
@@ -124,8 +123,8 @@ def render_collection_md(summary: dict, dossiers: list[dict], run_details: dict)
     t = run_details.get("total", {})
     L += ["## Run details",
           f"- Reviewer: {run_details.get('reviewer')}",
-          f"- Papers: {run_details.get('papers')} · time: {t.get('seconds')} s · API calls: {t.get('api_calls')} · "
-          f"cost: ${t.get('cost_usd')}",
-          f"- Tokens: input {t.get('input_tokens')}, output {t.get('output_tokens')}, "
-          f"cache write {t.get('cache_write_tokens')}, cache read {t.get('cache_read_tokens')}"]
+          (f"- Papers: {run_details.get('papers')} · time: {t.get('seconds')} s · API calls: {t.get('api_calls')} · "
+           f"cost: ${t.get('cost_usd')}"),
+          (f"- Tokens: input {t.get('input_tokens')}, output {t.get('output_tokens')}, "
+           f"cache write {t.get('cache_write_tokens')}, cache read {t.get('cache_read_tokens')}")]
     return "\n".join(L) + "\n"

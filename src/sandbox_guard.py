@@ -11,6 +11,7 @@ Installs a Python audit hook (PEP 578) in the child process, then runs the scrip
 This is a policy guard, not an OS-level sandbox (native code via ctypes could bypass it). On Kaggle the
 whole review runs inside a disposable container; locally it keeps the user's files and keys out of reach.
 """
+import contextlib
 import os
 import runpy
 import site
@@ -37,11 +38,9 @@ def install(script: str) -> None:
     home = _real(os.path.expanduser("~"))
     roots = {_real(os.getcwd()), _real(os.path.dirname(os.path.abspath(script))),
              _real(sys.prefix), _real(sys.base_prefix), _real(sys.exec_prefix)}
-    extra = list(sys.path) + list(getattr(site, "getsitepackages", lambda: [])())
-    try:
+    extra = list(sys.path) + list(getattr(site, "getsitepackages", list)())
+    with contextlib.suppress(Exception):  # some embedded interpreters have no user site
         extra.append(site.getusersitepackages())
-    except Exception:
-        pass
     for p in extra:
         if p and os.path.isdir(p) and _real(p) != home:
             roots.add(_real(p))
@@ -73,7 +72,7 @@ def install(script: str) -> None:
             paths = args[:2] if event == "os.rename" else args[:1]
             try:
                 ok = all(allowed(p) for p in paths)
-            except Exception:
+            except Exception:  # fail closed: a path that cannot be resolved is denied  # noqa: BLE001
                 ok = False
             if not ok:
                 raise PermissionError(f"review sandbox: {args[0]!r} is outside the paper folder")

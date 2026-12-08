@@ -9,14 +9,14 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from src.agent import ClaudeAgent, MockAgent  # noqa: E402
-from src.agent_tools import Toolbox  # noqa: E402
-from src.citations import check_citation, quote_in  # noqa: E402
-from src.collection import load_bundle, load_collection, short_id  # noqa: E402
-from src.config import Config  # noqa: E402
-from src.dossier import normalize_dossier, render_markdown  # noqa: E402
-from src.prompts import DECISION_CRITERIA  # noqa: E402
-from src.review import review_collection  # noqa: E402
+from src.agent import ClaudeAgent, MockAgent
+from src.agent_tools import Toolbox
+from src.citations import check_citation, quote_in
+from src.collection import load_bundle, load_collection, short_id
+from src.config import Config
+from src.dossier import normalize_dossier, render_markdown
+from src.prompts import DECISION_CRITERIA
+from src.review import review_collection
 
 COL = ROOT / "data" / "sample_collection"
 P1 = COL / "01_Demo_2026_Exercise_Sleep"

@@ -10,12 +10,12 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.agent_tools import TOOL_SPECS, Toolbox  # noqa: E402
-from src.citations import check_citation  # noqa: E402
-from src.collection import PaperBundle, SourceFile, is_text_file, load_bundle  # noqa: E402
-from src.collection_summary import detect_overlaps  # noqa: E402
-from src.config import Config  # noqa: E402
-from src.prompts import system_prompt  # noqa: E402
+from src.agent_tools import TOOL_SPECS, Toolbox
+from src.citations import check_citation
+from src.collection import PaperBundle, SourceFile, is_text_file, load_bundle
+from src.collection_summary import detect_overlaps
+from src.config import Config
+from src.prompts import system_prompt
 
 
 @pytest.fixture()

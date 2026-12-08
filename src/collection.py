@@ -166,7 +166,7 @@ def load_bundle(folder: str | Path, max_supp_pdf_pages: int = 300) -> PaperBundl
     readme = folder / "README.md"
     if readme.exists():
         b.readme = readme.read_text(encoding="utf-8", errors="ignore")
-        m = re.search(r"^#\s+(.+)$", b.readme, re.M)
+        m = re.search(r"^#\s+(.+)$", b.readme, re.MULTILINE)
         b.title = m.group(1).strip() if m else ""
         b.chunks += chunks_from_text(b.readme, "README.md")
     b.title = b.title or folder.name
@@ -196,7 +196,7 @@ def load_bundle(folder: str | Path, max_supp_pdf_pages: int = 300) -> PaperBundl
                 b.chunks += chunks_from_text(path.read_text(encoding="utf-8", errors="ignore"), f.rel)
             elif ext == ".docx":
                 b.chunks += chunks_from_text(docx_text(path), f.rel)
-        except Exception as e:  # a broken supplement must not stop the review
+        except Exception as e:  # a broken supplement must not stop the review  # noqa: BLE001
             print(f"[{b.paper_id}] could not index {f.rel}: {e}")
     return b
 

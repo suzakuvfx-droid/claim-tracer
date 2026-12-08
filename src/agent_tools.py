@@ -22,7 +22,14 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from .collection import BINARY_LOADERS, R_DATA_EXTS, SHEET_EXTS, PaperBundle, is_text_file, normalize_rel
+from .collection import (
+    BINARY_LOADERS,
+    R_DATA_EXTS,
+    SHEET_EXTS,
+    PaperBundle,
+    is_text_file,
+    normalize_rel,
+)
 from .config import Config
 from .schema import Claim
 
@@ -190,7 +197,7 @@ def _binary_summary(path_str: str, mtime: float) -> str:
         import h5py
 
         with h5py.File(path_str, "r") as f:
-            return "datasets: " + cols(f"{k} {getattr(f[k], 'shape', '')}".strip() for k in f.keys())
+            return "datasets: " + cols(f"{k} {getattr(f[k], 'shape', '')}".strip() for k in f)
     if ext == ".zip":
         import zipfile
 
@@ -214,7 +221,7 @@ def binary_hint(path: Path) -> str:
         return ""
     try:
         summary = _binary_summary(str(path), path.stat().st_mtime)
-    except Exception:  # a missing reader or an odd file must not break the listing
+    except Exception:  # a missing reader or an odd file must not break the listing  # noqa: BLE001
         summary = ""
     return (f"{summary}; " if summary else "") + f"binary {ext[1:]} file, open it in run_python with {loader}"
 
@@ -324,7 +331,7 @@ class Toolbox:
                 return f"Invalid input for {name}: {err}. Send the call again with valid arguments.", True
             out = fn(**args)
             return _clip(out), False
-        except Exception as e:  # tool errors go back to the model, they never crash the review
+        except Exception as e:  # tool errors go back to the model, they never crash the review  # noqa: BLE001
             return f"{type(e).__name__}: {e}", True
         finally:
             self.calls.append({"tool": name, "args": {k: (v if k != "code" else f"<{len(str(v))} chars>")
@@ -356,7 +363,7 @@ class Toolbox:
                     info += f"; R data, load with rdata in run_python; objects: {r_data_summary(path)}"
                 elif ext in BINARY_LOADERS:
                     info += f"; {binary_hint(path)}"
-            except Exception as e:
+            except Exception as e:  # inspection is best effort; the file is listed anyway  # noqa: BLE001
                 info += f" (could not inspect: {e})"
             rows.append(f"- {f.rel}  [{f.kind}] {info}")
         return "\n".join(rows)

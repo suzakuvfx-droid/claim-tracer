@@ -79,12 +79,12 @@ class Config:
     seed: int = 42
 
     @classmethod
-    def preset(cls, name: str) -> "Config":
+    def preset(cls, name: str) -> Config:
         if name not in PRESETS:
             raise KeyError(f"Unknown preset {name!r}. Options: {sorted(PRESETS)}")
         return cls().update(PRESETS[name])
 
-    def update(self, overrides: dict) -> "Config":
+    def update(self, overrides: dict) -> Config:
         valid = {f.name: f for f in fields(self)}
         for key, raw in overrides.items():
             if key not in valid:

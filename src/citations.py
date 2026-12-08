@@ -13,10 +13,10 @@ import unicodedata
 from .agent_tools import file_lines, sheet_lines
 from .collection import SHEET_EXTS, PaperBundle, is_text_file, normalize_rel
 
-PAGE_RE = re.compile(r"\bp(?:age|g|p)?\.?\s*(\d+)", re.I)
+PAGE_RE = re.compile(r"\bp(?:age|g|p)?\.?\s*(\d+)", re.IGNORECASE)
 LINES_RE = re.compile(r"\bL(\d+)(?:\s*[-–—]\s*L?(\d+))?")
 SHEET_RE = re.compile(r"^\s*([^!]+)!")
-RUN_RE = re.compile(r"^(?:analysis\s+)?(?:run[\s:#-]*)?R(\d+)$", re.I)
+RUN_RE = re.compile(r"^(?:analysis\s+)?(?:run[\s:#-]*)?R(\d+)$", re.IGNORECASE)
 
 
 NUM_TOKEN = re.compile(r"[a-z0-9]+(?:\.[0-9]+)?")
@@ -180,7 +180,7 @@ def check_citation(cit: dict, bundle: PaperBundle, runs: dict) -> dict:
                     return out
                 out["note"] = f"sheet corrected from '{want}' to '{sheet}'"
                 lines = sheets[sheet]
-        except Exception as e:
+        except Exception as e:  # any reader error (xlsx, xls, docx, pdf) becomes a note on the citation  # noqa: BLE001
             out["note"] = f"could not read file: {e}"
             return out
         lm = LINES_RE.search(locator)

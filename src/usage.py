@@ -54,7 +54,7 @@ class Usage:
             self.models[model] = self.models.get(model, 0) + 1
         return cost
 
-    def merge(self, other: "Usage"):
+    def merge(self, other: Usage):
         with self._lock:
             for k in ("calls", "input_tokens", "output_tokens", "cache_write_tokens", "cache_read_tokens", "cost_usd"):
                 setattr(self, k, getattr(self, k) + getattr(other, k))
@@ -62,7 +62,7 @@ class Usage:
                 self.models[m] = self.models.get(m, 0) + n
 
     @classmethod
-    def from_dict(cls, d: dict) -> "Usage":
+    def from_dict(cls, d: dict) -> Usage:
         """Rebuild the counters saved by to_dict (used when an earlier run's dossier is reused)."""
         return cls(calls=d.get("api_calls", 0), input_tokens=d.get("input_tokens", 0),
                    output_tokens=d.get("output_tokens", 0), cache_write_tokens=d.get("cache_write_tokens", 0),

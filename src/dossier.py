@@ -14,8 +14,8 @@ import json
 import re
 
 from .citations import check_citation, citation_stats
-from .statcheck import check_bundle
 from .prompts import CONFIDENCE, DECISIONS
+from .statcheck import check_bundle
 
 RUN_ID = re.compile(r"R\d+")
 
@@ -213,11 +213,11 @@ def render_markdown(d: dict, runs: dict, meta: dict | None = None) -> str:
     if d.get("error"):
         L += [f"> Automatic review failed: {d['error']}", ""]
     L += [f"**Recommendation:** {rec['decision']} (confidence: {rec['confidence']})  ",
-          f"**Reproduction:** {count('reproduction', 'Verified')} verified · "
-          f"{count('reproduction', 'Contradicted')} contradicted · "
-          f"{count('reproduction', 'Impossible to assess')} impossible to assess  ",
-          f"**Citations:** {st['valid']} checked against the files ({st['quote_verified']} with the exact quote found), "
-          f"{st['discarded']} discarded", "",
+          (f"**Reproduction:** {count('reproduction', 'Verified')} verified · "
+           f"{count('reproduction', 'Contradicted')} contradicted · "
+           f"{count('reproduction', 'Impossible to assess')} impossible to assess  "),
+          (f"**Citations:** {st['valid']} checked against the files ({st['quote_verified']} with the exact quote "
+           f"found), {st['discarded']} discarded"), "",
           f"## 1. Summary ({len(d['summary'].split())} words)", d["summary"] or "_not available_", "",
           "## 2. Main claims"]
     for c in d["main_claims"]:
@@ -254,8 +254,8 @@ def render_markdown(d: dict, runs: dict, meta: dict | None = None) -> str:
     L += [rec["justification"], ""]
     agent_rec = d.get("agent_recommendation")
     if agent_rec:
-        L += [f"_Investigating agent's own recommendation: {agent_rec.get('decision')} (confidence "
-              f"{agent_rec.get('confidence')}). {agent_rec.get('justification') or ''}_", ""]
+        L += [(f"_Investigating agent's own recommendation: {agent_rec.get('decision')} (confidence "
+               f"{agent_rec.get('confidence')}). {agent_rec.get('justification') or ''}_"), ""]
 
     L += ["---", "## Appendix A: Analysis runs (the agent's own code and output)"]
     if not runs:

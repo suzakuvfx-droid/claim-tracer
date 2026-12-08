@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+from itertools import pairwise
 from pathlib import Path
 
 from .schema import Chunk
@@ -115,15 +116,15 @@ def _find_gutters(words: list[dict], width: float, h: float) -> list[float]:
         mid = (lows[0] + lows[-1]) / 2  # centre of the deepest part of the valley
         left = sum(1 for w in words if w["x1"] <= mid)
         right = sum(1 for w in words if w["x0"] >= mid)
-        if min(left, right) >= 0.12 * n and n - left - right <= 0.12 * n:
-            if not gutters or mid - gutters[-1] > 2 * h:
-                gutters.append(mid)
+        balanced = min(left, right) >= 0.12 * n and n - left - right <= 0.12 * n
+        if balanced and (not gutters or mid - gutters[-1] > 2 * h):
+            gutters.append(mid)
     if not gutters or len(gutters) > 2:
         return []
     # every column must look like running text, not table cells: wide enough, several words per line
     x_min, x_max = min(w["x0"] for w in words), max(w["x1"] for w in words)
     bounds = [x_min, *gutters, x_max]
-    for a, b in zip(bounds, bounds[1:]):
+    for a, b in pairwise(bounds):
         inside = [w for w in words if w["x0"] >= a - 1 and w["x1"] <= b + 1]
         lines = {round(w["top"] / max(h, 1.0)) for w in inside}
         if b - a < 0.2 * (x_max - x_min) or not lines or len(inside) / len(lines) < 3.5:
@@ -293,7 +294,7 @@ def chunks_from_json(data, doc_id: str) -> list[Chunk]:
                 add(item.get("text", ""), item.get("section", "body"), item.get("id") or item.get("chunk_id"))
         return chunks
 
-    if "abstract" in data and data["abstract"]:
+    if data.get("abstract"):
         ab = data["abstract"]
         for para in (ab if isinstance(ab, list) else [ab]):
             add(para if isinstance(para, str) else para.get("text", ""), "abstract")

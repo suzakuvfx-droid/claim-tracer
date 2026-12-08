@@ -6,9 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from prepare_scifact import convert  # noqa: E402
+from prepare_scifact import convert
 
-from src.pipeline import run  # noqa: E402
+from src.pipeline import run
 
 CORPUS = [
     {"doc_id": 101, "title": "Vitamin D and fractures", "abstract": [

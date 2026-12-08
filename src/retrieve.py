@@ -8,11 +8,13 @@ from collections import Counter
 from .config import Config
 from .schema import Chunk, Claim, EvidenceHit
 
-STOPWORDS = set(
-    "a an the of in on for to and or with by from at as is are was were be been being this that these those it its "
-    "we our us they their which who whom than then there here also not no but into over under between among via "
-    "using used use study studies paper show showed shown results result".split()
-)
+STOPWORDS = {
+    "a", "an", "the", "of", "in", "on", "for", "to", "and", "or", "with", "by", "from", "at", "as", "is", "are",
+    "was", "were", "be", "been", "being", "this", "that", "these", "those", "it", "its", "we", "our", "us", "they",
+    "their", "which", "who", "whom", "than", "then", "there", "here", "also", "not", "no", "but", "into", "over",
+    "under", "between", "among", "via", "using", "used", "use", "study", "studies", "paper", "show", "showed",
+    "shown", "results", "result",
+}
 
 
 SUMMARY_SECTIONS = {"abstract", "introduction", "discussion", "conclusion", "body"}
