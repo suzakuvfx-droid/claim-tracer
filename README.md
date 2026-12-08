@@ -292,4 +292,6 @@ Estas son todas las fallas que tuvo el sistema en corridas reales y cómo quedar
 Antes de conocer el formato final, probamos un rastreador de afirmación a evidencia con las 340 afirmaciones de SciFact dev. El mejor resultado lo dio NLI con DeBERTa-v3-large sobre BM25, embeddings y un reranker: macro-F1 de 0.78 y recall@3 de 0.87. Ese buscador BM25 es el que usa hoy la herramienta `search` del agente. Los detalles están en `notebooks/kaggle_scifact_test.ipynb` y `src/pipeline.py`.
 
 ## Licencias
+Claim Tracer se publica con la licencia MIT (ver [`LICENSE`](LICENSE)).
+
 El código usa solo dependencias con licencias OSI que permiten uso comercial: anthropic (MIT), pdfplumber (MIT), pandas, numpy, scipy, scikit-learn, statsmodels y sympy (BSD), openpyxl y rdata (MIT), xlrd y h5py (BSD), pyarrow y pyreadstat (Apache-2.0), y Qwen2.5-7B-Instruct (Apache-2.0). PyMuPDF (AGPL) es opcional y solo se usa si pdfplumber no está instalado.
