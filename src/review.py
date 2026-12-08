@@ -17,6 +17,7 @@ import argparse
 import json
 import platform
 import re
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -25,7 +26,7 @@ from pathlib import Path
 
 from .agent import ReviewDeclined, make_agent
 from .agent_tools import Run, Toolbox
-from .collection import load_collection, read_root_docs
+from .collection import find_paper_folders, load_collection, read_root_docs, unique_ids
 from .collection_summary import render_collection_md, summarize_collection
 from .config import Config, parse_overrides
 from .decision import apply_decision, decide, has_rubric_decision
@@ -312,6 +313,11 @@ def review_collection(collection: str, out_dir: str = "outputs", cfg: Config | N
     t0 = time.time()
     bundles = load_collection(collection, only)
     if not bundles:
+        if not Path(collection).exists():
+            raise SystemExit(f"Collection folder not found: {collection}")
+        here = unique_ids(find_paper_folders(collection)) if only else []  # ids only: no PDF is parsed
+        if here:
+            raise SystemExit(f"No paper matches --papers {' '.join(only)}. Papers here: {', '.join(here)}")
         raise SystemExit(f"No paper folders (with paper.pdf) found under {collection}")
     agent = agent or make_agent(cfg)
     if cfg.verbose:
@@ -375,6 +381,10 @@ def review_collection(collection: str, out_dir: str = "outputs", cfg: Config | N
         print(f"Not started: {', '.join(skipped)}. Reason: {stop}. Finished papers are reused next time, "
               "never paid twice.", flush=True)
     dossiers = [r[0] for r in results]
+    failed = [d["paper_id"] for d in dossiers if d.get("error")]
+    if failed:  # always said, also with verbose off: a paper with no review scores zero
+        print(f"Not evaluated (ended in error): {', '.join(failed)}. Run the same command again to retry only "
+              "these (finished papers are reused, never paid twice).", flush=True)
 
     total = Usage()
     for _, _, u in results:
@@ -392,6 +402,7 @@ def review_collection(collection: str, out_dir: str = "outputs", cfg: Config | N
         "reviewer": reviewer,
         "papers": len(kept),
         "reused_papers": reused,
+        "failed_papers": failed,
         "not_started": skipped,
         "not_started_reason": stop if skipped else None,
         "spent_all_runs_usd": round(ledger_total(out), 4),
@@ -422,14 +433,32 @@ def main(argv=None):
     ap.add_argument("--collection", required=True, help="Folder with one sub-folder per paper (paper.pdf, data/, ...)")
     ap.add_argument("--out", default="outputs")
     ap.add_argument("--llm", choices=["auto", "claude", "local", "mock"], default=None,
-                    help="auto = Claude if ANTHROPIC_API_KEY is set, else the local model")
-    ap.add_argument("--papers", nargs="*", help="Only these papers (folder prefix, e.g. 01 03)")
+                    help="auto = Claude if ANTHROPIC_API_KEY is set, else the local model where it can run (GPU)")
+    ap.add_argument("--papers", nargs="*", help="Only these papers (folder prefix or number, e.g. 01 03)")
     ap.add_argument("--set", nargs="*", default=[], help="Config overrides key=value")
     args = ap.parse_args(argv)
-    cfg = Config().update(parse_overrides(args.set))
+    try:
+        cfg = Config().update(parse_overrides(args.set))
+    except (KeyError, ValueError) as e:  # a typo in --set: one line, not a traceback
+        ap.error(f"--set: {e.args[0] if e.args else e}")
     if args.llm:
         cfg.review_llm = args.llm
-    return review_collection(args.collection, args.out, cfg, only=args.papers)
+    _safe_console()
+    details = review_collection(args.collection, args.out, cfg, only=args.papers)
+    if details["papers"] and len(details["failed_papers"]) == details["papers"]:
+        raise SystemExit(f"No paper was reviewed: all {details['papers']} ended in error (see the messages above "
+                         f"and {Path(args.out) / 'collection_summary.md'}).")
+    return details
+
+
+def _safe_console():
+    """Printing never stops a run. A Windows console redirected to a file or pipe encodes as cp1252, which has no
+    Greek letters, emoji or many symbols: a paper name or an error message with one would crash the whole run."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="backslashreplace")
+        except (AttributeError, ValueError, OSError):  # not a text stream that can be reconfigured: leave it
+            pass
 
 
 if __name__ == "__main__":

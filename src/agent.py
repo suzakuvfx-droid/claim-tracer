@@ -155,11 +155,14 @@ class ClaudeAgent:
         usage.add(getattr(msg, "model", None) or cfg.claude_model, msg.usage)
         return msg, None
 
-    def _first_content(self, bundle: PaperBundle, listing: str) -> list:
+    def _attaches_pdf(self, bundle: PaperBundle) -> bool:
         cfg, pdf = self.cfg, bundle.paper_file
-        attach = (cfg.claude_send_pdf and pdf is not None and pdf.suffix.lower() == ".pdf"
-                  and pdf.stat().st_size <= cfg.max_pdf_mb * 1e6 and bundle.n_pages <= cfg.max_pdf_pages)
+        return bool(cfg.claude_send_pdf and pdf is not None and pdf.suffix.lower() == ".pdf"
+                    and pdf.stat().st_size <= cfg.max_pdf_mb * 1e6 and bundle.n_pages <= cfg.max_pdf_pages)
+
+    def _first_content(self, bundle: PaperBundle, listing: str, attach: bool) -> list:
         content = []
+        pdf = bundle.paper_file
         if attach:
             data = base64.standard_b64encode(pdf.read_bytes()).decode("ascii")
             content.append({"type": "document",
@@ -175,7 +178,8 @@ class ClaudeAgent:
         system = system_prompt(cfg.agent_max_turns)
         tools = tool_specs(eager=True)  # streamed requests: tool inputs stream as generated, validated in Toolbox
         listing = toolbox.call("list_files", {})[0]
-        messages: list[dict] = [{"role": "user", "content": self._first_content(bundle, listing)}]
+        attached = self._attaches_pdf(bundle)
+        messages: list[dict] = [{"role": "user", "content": self._first_content(bundle, listing, attached)}]
 
         def note(text: str):
             if messages[-1]["role"] == "system":  # a system note must follow a user turn: keep only one
@@ -191,7 +195,18 @@ class ClaudeAgent:
 
         turns, retries, warned = 0, 0, False
         while turns < cfg.agent_max_turns and retries <= 3:
-            msg, _err = self._request(messages, system, tools, usage)
+            try:
+                msg, _err = self._request(messages, system, tools, usage)
+            except self.anthropic.BadRequestError as e:
+                # a PDF the API cannot read (damaged, encrypted, too many pages) must not cost the paper its review:
+                # the 400 is not billed, and the same request goes again with the text extracted from the PDF
+                if not (attached and turns == 0 and "pdf" in str(e).lower()):
+                    raise
+                print(f"[{bundle.paper_id}] the API could not read paper.pdf ({str(e)[:160]}); sending its "
+                      "extracted text instead", flush=True)
+                attached = False
+                messages[0]["content"] = self._first_content(bundle, listing, attach=False)
+                continue
             if msg is None:
                 retries += 1
                 note("Your last tool call arrived with malformed JSON input. Send it again with valid JSON "
@@ -346,19 +361,37 @@ class MockAgent:
                                                                 "justification": "Mock."}}
 
 
-def make_agent(cfg: Config):
+def _local_model_problem(cfg: Config) -> str | None:
+    """Why the local model cannot run on this machine, or None. The hf backend loads the model here (torch,
+    transformers, a GPU); the openai backend only talks to a server."""
+    if cfg.llm_backend != "hf":
+        return None
     import importlib.util
+
+    missing = [m for m in ("torch", "transformers") if importlib.util.find_spec(m) is None]
+    if missing:
+        return f"{' and '.join(missing)} not installed"
+    import torch
+
+    return None if torch.cuda.is_available() else "no GPU found"
+
+
+def make_agent(cfg: Config):
     import os
 
     choice = cfg.review_llm
-    if choice == "auto":  # Claude with a key; without one, the free local model only where it can run (torch, GPU)
-        if os.environ.get("ANTHROPIC_API_KEY", "").strip():
-            choice = "claude"
-        elif importlib.util.find_spec("torch") is not None:
-            choice = "local"
-        else:  # stop before any paper: otherwise every paper would end in "No module named 'torch'"
-            raise SystemExit(NO_KEY + " Without a key, --llm local runs the free local model (needs a GPU and "
-                             "torch/transformers).")
+    if choice in ("auto", "local"):  # stop before any paper: otherwise every paper would fail the same way
+        key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+        problem = None if choice == "auto" and key else _local_model_problem(cfg)
+        if choice == "auto":
+            if problem:
+                raise SystemExit(f"{NO_KEY} Without a key the free local model is used, but it cannot run here: "
+                                 f"{problem} (it needs a GPU with torch and transformers).")
+            choice = "claude" if key else "local"
+        elif problem:
+            raise SystemExit(f"--llm local cannot run here: {problem}. The local model needs a GPU with torch and "
+                             "transformers (e.g. a Kaggle notebook with a GPU); with ANTHROPIC_API_KEY set, "
+                             "--llm claude runs anywhere.")
     if choice == "claude":
         return ClaudeAgent(cfg)
     if choice == "local":

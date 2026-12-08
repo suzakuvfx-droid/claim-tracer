@@ -122,10 +122,14 @@ def task_message(bundle, file_listing: str, paper_text: str | None) -> str:
     parts = [f"Paper ID: {bundle.paper_id}", f"Folder: {bundle.folder.name}", "",
              "README.md of this folder:", bundle.readme.strip() or "(no README)", "",
              "Files:", file_listing]
-    if paper_text:
+    if paper_text is None:  # None = the PDF itself goes with this message
+        parts += ["", f"The paper is attached as a PDF ({bundle.n_pages} pages)."]
+    elif paper_text:
         parts += ["", "Paper text (the PDF is not attached; page markers give the PDF page numbers):", paper_text]
     else:
-        parts += ["", f"The paper is attached as a PDF ({bundle.n_pages} pages)."]
+        parts += ["", ("The paper text could not be extracted (the paper file is damaged, encrypted or a scan without "
+                       "a text layer). Work from the README, the data and the supplements, and say in the dossier "
+                       "that the paper itself could not be read.")]
     # local imports keep prompts.py free of module-level package imports
     from .citations import scanned_pdf
     from .statcheck import check_bundle, summary_for_prompt

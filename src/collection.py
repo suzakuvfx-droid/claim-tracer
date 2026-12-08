@@ -120,7 +120,29 @@ def find_paper_folders(root: str | Path) -> list[Path]:
     if any((root / n).exists() for n in PAPER_FILES):
         return [root]
     found = {p.parent for n in PAPER_FILES for p in root.rglob(n)}
-    return sorted(found)
+    # a paper.* file inside a paper folder (e.g. supplements/paper.pdf) belongs to that paper, not to a new one
+    return sorted(f for f in found if not any(g in f.parents for g in found))
+
+
+def unique_ids(folders: list[Path]) -> list[str]:
+    """short_id for each folder; where two folders share one, their full names (and a counter if still equal),
+    so no paper's dossier is ever written over another's."""
+    ids = [short_id(f.name) for f in folders]
+    ids = [f.name if ids.count(i) > 1 else i for i, f in zip(ids, folders)]
+    seen: dict[str, int] = {}
+    out = []
+    for i in ids:
+        seen[i] = seen.get(i, 0) + 1
+        out.append(i if seen[i] == 1 else f"{i}_{seen[i]}")
+    return out
+
+
+def matches(folder_name: str, wanted: str) -> bool:
+    """--papers filter: folder prefix or short id; a number also matches without its leading zeros (7 -> 07_...)."""
+    if folder_name.startswith(wanted) or short_id(folder_name) == wanted:
+        return True
+    num = re.match(r"\d+", folder_name)
+    return wanted.isdigit() and num is not None and int(num.group()) == int(wanted)
 
 
 def _kind(rel: str) -> str:
@@ -154,9 +176,9 @@ def docx_text(path: Path) -> str:
     return re.sub(r"<[^>]+>", "", xml)
 
 
-def load_bundle(folder: str | Path, max_supp_pdf_pages: int = 300) -> PaperBundle:
+def load_bundle(folder: str | Path, max_supp_pdf_pages: int = 300, paper_id: str | None = None) -> PaperBundle:
     folder = Path(folder)
-    b = PaperBundle(paper_id=short_id(folder.name), folder=folder)
+    b = PaperBundle(paper_id=paper_id or short_id(folder.name), folder=folder)
     for p in sorted(folder.rglob("*")):
         if not p.is_file() or any(part in SKIP_DIRS for part in p.relative_to(folder).parts):
             continue
@@ -203,9 +225,10 @@ def load_bundle(folder: str | Path, max_supp_pdf_pages: int = 300) -> PaperBundl
 
 def load_collection(root: str | Path, only: list[str] | None = None) -> list[PaperBundle]:
     folders = find_paper_folders(root)
+    ids = dict(zip(folders, unique_ids(folders)))  # ids from the whole collection: a filter never changes them
     if only:
-        folders = [f for f in folders if any(f.name.startswith(o) or short_id(f.name) == o for o in only)]
-    return [load_bundle(f) for f in folders]
+        folders = [f for f in folders if any(matches(f.name, o) or ids[f] == o for o in only)]
+    return [load_bundle(f, paper_id=ids[f]) for f in folders]
 
 
 def read_root_docs(root: str | Path) -> str:

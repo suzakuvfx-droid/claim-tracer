@@ -423,12 +423,15 @@ def test_auto_without_a_key_stops_at_once_where_the_local_model_cannot_run(monke
         make_agent(Config())
 
 
-def test_auto_without_a_key_uses_the_free_local_model_where_torch_is_installed(monkeypatch):
-    from src.agent import make_agent
+def test_auto_without_a_key_uses_the_free_local_model_where_it_can_run(monkeypatch):
+    from src import agent as agent_mod
 
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    _torch_installed(monkeypatch, True)
-    assert make_agent(Config()).name == "local"
+    monkeypatch.setattr(agent_mod, "_local_model_problem", lambda c: None)  # torch, transformers and a GPU
+    assert agent_mod.make_agent(Config()).name == "local"
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-not-a-real-key")
+    monkeypatch.setattr(agent_mod, "_local_model_problem", lambda c: "no GPU found")  # never asked with a key
+    assert agent_mod.make_agent(Config()).name == "claude"
 
 
 class AuthenticationError(Exception):  # same name as the anthropic SDK's 401 error
@@ -734,3 +737,147 @@ def test_spend_banner_states_the_real_limit_of_the_run(tmp_path, capsys):
                       agent=_PaidMock(cfg(), final=FINAL), only=["01"])
     banner = next(x for x in capsys.readouterr().out.splitlines() if x.startswith("Spend:"))
     assert "this run at most $2.50" in banner
+
+
+# ------------------------------------------------------------------ scenarios a judge can hit (any folder, any console)
+def _paper(folder: Path, readme: str = "Demo", text: str = "Abstract\nThe effect was 0.42 (p = 0.01).\n"):
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "README.md").write_text(f"# {readme}\n", encoding="utf-8")
+    (folder / "paper.txt").write_text(text, encoding="utf-8")
+    return folder
+
+
+def test_two_papers_with_the_same_short_id_each_keep_their_own_dossier(tmp_path):
+    col = tmp_path / "col"
+    _paper(col / "07_Smith_2020_Alpha", "Alpha")
+    _paper(col / "07_Smith_2020_Beta", "Beta")
+    _paper(col / "08_Lee_2021_Gamma", "Gamma")
+    ids = [b.paper_id for b in load_collection(col)]
+    assert ids == ["07_Smith_2020_Alpha", "07_Smith_2020_Beta", "08_Lee_2021"]  # short ids only where unique
+    review_collection(str(col), str(tmp_path / "out"), cfg(), agent=MockAgent(cfg()))
+    saved = sorted(p.name for p in (tmp_path / "out" / "dossiers").glob("*.json") if not p.name.endswith(".raw.json"))
+    assert saved == ["07_Smith_2020_Alpha.json", "07_Smith_2020_Beta.json", "08_Lee_2021.json"]
+
+
+def test_a_paper_file_inside_a_paper_folder_is_part_of_that_paper_not_another_paper(tmp_path):
+    from src.collection import find_paper_folders
+
+    p = _paper(tmp_path / "col" / "01_Nested_2024_X")
+    (p / "supplements").mkdir()
+    (p / "supplements" / "paper.md").write_text("Supplementary text\n", encoding="utf-8")
+    assert find_paper_folders(tmp_path / "col") == [p]
+    assert load_collection(tmp_path / "col")[0].file("supplements/paper.md") is not None
+
+
+def test_papers_filter_accepts_the_number_without_its_leading_zero():
+    assert [b.paper_id for b in load_collection(COL, ["1"])] == ["01_Demo_2026"]
+
+
+def test_a_wrong_collection_path_or_papers_filter_says_what_is_wrong(tmp_path):
+    with pytest.raises(SystemExit, match="Collection folder not found"):
+        review_collection(str(tmp_path / "nope"), str(tmp_path / "out"), cfg(), agent=MockAgent(cfg()))
+    with pytest.raises(SystemExit, match="Papers here: 01_Demo_2026, 02_Demo_2026"):
+        review_collection(str(COL), str(tmp_path / "out"), cfg(), agent=MockAgent(cfg()), only=["99"])
+
+
+def test_a_typo_in_set_is_a_short_error_not_a_traceback(capsys):
+    from src.review import main
+
+    for bad in (["budget=3"], ["budget_usd"], ["max_cost_per_paper=abc"]):
+        with pytest.raises(SystemExit) as e:
+            main(["--collection", str(COL), "--llm", "mock", "--set", *bad])
+        assert e.value.code == 2
+    err = capsys.readouterr().err
+    assert "Unknown config key: budget" in err and "key=value" in err and "abc" in err
+
+
+def test_redirected_output_that_cannot_encode_a_paper_name_does_not_crash_the_run(tmp_path):
+    # Windows: printing to a file or pipe uses cp1252, which has no Greek letters, emoji or many symbols
+    import os
+    import subprocess
+
+    _paper(tmp_path / "col" / "12_\u03a9mega_2025_Greek", "\u03a9 \u2264 \U0001f9ea")
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252"}
+    env.pop("ANTHROPIC_API_KEY", None)
+    p = subprocess.run([sys.executable, "-m", "src.review", "--collection", str(tmp_path / "col"), "--out",
+                        str(tmp_path / "out"), "--llm", "mock"], cwd=ROOT, env=env, capture_output=True, check=False)
+    assert p.returncode == 0, p.stderr.decode("cp1252", "replace")[-800:]
+    assert (tmp_path / "out" / "dossiers" / "12_\u03a9mega_2025.json").exists()
+
+
+def test_local_model_that_cannot_run_here_stops_before_any_paper(monkeypatch):
+    from src import agent as agent_mod
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(agent_mod, "_local_model_problem", lambda c: "no GPU found")
+    with pytest.raises(SystemExit, match="--llm local cannot run here: no GPU found"):
+        agent_mod.make_agent(Config().update({"review_llm": "local"}))
+    with pytest.raises(SystemExit, match="ANTHROPIC_API_KEY is not set.*no GPU found"):
+        agent_mod.make_agent(Config())  # auto without a key
+
+
+def test_local_model_problem_names_what_is_missing(monkeypatch):
+    import importlib.util
+
+    from src.agent import _local_model_problem
+
+    real = importlib.util.find_spec
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name, *a: None if name in ("torch", "transformers")
+                        else real(name, *a))
+    assert _local_model_problem(Config()) == "torch and transformers not installed"
+    assert _local_model_problem(Config().update({"llm_backend": "openai"})) is None  # a server, nothing local
+
+
+class _AlwaysFails(MockAgent):
+    def review(self, bundle, toolbox, usage):
+        raise RuntimeError("cannot read this paper")
+
+
+class _SecondFails(MockAgent):
+    def review(self, bundle, toolbox, usage):
+        if bundle.paper_id.startswith("02"):
+            raise RuntimeError("cannot read this paper")
+        return super().review(bundle, toolbox, usage)
+
+
+def test_a_run_where_no_paper_could_be_reviewed_ends_with_an_error(tmp_path, monkeypatch, capsys):
+    from src import review as review_mod
+
+    monkeypatch.setattr(review_mod, "make_agent", lambda c: _AlwaysFails(c))
+    with pytest.raises(SystemExit, match="No paper was reviewed"):
+        review_mod.main(["--collection", str(COL), "--out", str(tmp_path / "all"), "--set", "verbose=false"])
+    details = json.loads((tmp_path / "all" / "run_details.json").read_text(encoding="utf-8"))
+    assert details["failed_papers"] == ["01_Demo_2026", "02_Demo_2026"]  # outputs are still written
+
+    monkeypatch.setattr(review_mod, "make_agent", lambda c: _SecondFails(c))
+    details = review_mod.main(["--collection", str(COL), "--out", str(tmp_path / "some"), "--set", "verbose=false"])
+    assert details["failed_papers"] == ["02_Demo_2026"]
+    assert "Not evaluated (ended in error): 02_Demo_2026" in capsys.readouterr().out
+
+
+class _PdfError(Exception):  # stands in for anthropic.BadRequestError
+    pass
+
+
+def test_a_pdf_the_api_cannot_read_is_replaced_by_its_text_and_the_paper_is_still_reviewed(tmp_path, monkeypatch):
+    pytest.importorskip("anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-not-a-real-key")
+    folder = tmp_path / "col" / "01_Broken_2026_Pdf"
+    folder.mkdir(parents=True)
+    (folder / "README.md").write_text("# Broken pdf\n", encoding="utf-8")
+    (folder / "paper.pdf").write_bytes(b"%PDF-1.4 not really a pdf " * 50)
+    fake = _FakeMessages([_PdfError("Error code: 400 - messages.0.content.0.pdf.source.base64.data: "
+                                    "The PDF specified was not valid."),
+                          _msg("end_turn", [_blk(type="text", text="DONE")]),
+                          _msg("end_turn", [_blk(type="text", text=json.dumps(FINAL))]),
+                          _msg("end_turn", [_blk(type="text", text=json.dumps({"overview": "ok"}))])])
+    agent = ClaudeAgent(cfg())
+    agent.client = SimpleNamespace(messages=fake, beta=SimpleNamespace(messages=fake))
+    agent.anthropic = SimpleNamespace(BadRequestError=_PdfError)
+    review_collection(str(tmp_path / "col"), str(tmp_path / "out"), cfg().update({"decision_step": False}),
+                      agent=agent)
+    first, retry = fake.calls[0]["messages"][0]["content"], fake.calls[1]["messages"][0]["content"]
+    assert first[0]["type"] == "document" and all(c["type"] != "document" for c in retry)
+    assert "could not be extracted" in retry[-1]["text"] and "attached as a PDF" not in retry[-1]["text"]
+    d = json.loads((tmp_path / "out" / "dossiers" / "01_Broken_2026.json").read_text(encoding="utf-8"))
+    assert not d.get("error")
