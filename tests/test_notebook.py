@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import build_review_notebook as nb  # noqa: E402
+import build_review_notebook as nb
 
 
 def _run_cell(inp: Path, work: Path) -> subprocess.CompletedProcess:
