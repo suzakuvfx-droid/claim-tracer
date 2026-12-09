@@ -885,10 +885,13 @@ def test_local_history_keeps_the_task_and_newest_steps_within_the_token_limit():
 def test_local_model_prompt_is_trimmed_to_the_input_token_limit(monkeypatch):
     from src.llm import LLM
 
-    class Tok:  # one token per character
+    class Tok:  # one token per character; like transformers 5, tokenize=True returns a dict (len() = its 2 keys)
         def apply_chat_template(self, msgs, tokenize=False, add_generation_prompt=True):
             text = "".join(m["content"] for m in msgs)
-            return list(text) if tokenize else text
+            return {"input_ids": list(text), "attention_mask": [1] * len(text)} if tokenize else text
+
+        def __call__(self, text, return_tensors=None):
+            return {"input_ids": list(text)}
 
     sent = {}
     llm = LLM(Config().update({"local_max_input_tokens": 700}))
@@ -899,7 +902,7 @@ def test_local_model_prompt_is_trimmed_to_the_input_token_limit(monkeypatch):
         history += [{"role": "assistant", "content": "x" * 100}, {"role": "user", "content": "y" * 100}]
     assert llm.chat_messages("S" * 50, history) == "ok"
     assert sent["msgs"][0] == {"role": "system", "content": "S" * 50}  # the system prompt is never dropped
-    assert len(Tok().apply_chat_template(sent["msgs"], tokenize=True)) <= 700
+    assert len("".join(m["content"] for m in sent["msgs"])) <= 700
 
 
 def test_local_model_feeds_long_prompts_in_chunks(monkeypatch):

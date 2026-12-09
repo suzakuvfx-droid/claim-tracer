@@ -101,8 +101,9 @@ class LLM:
         tok = self._pipe[0]
         system_msg = msgs[0]
 
-        def count(history: list[dict]) -> int:
-            return len(tok.apply_chat_template([system_msg] + history, tokenize=True, add_generation_prompt=True))
+        def count(history: list[dict]) -> int:  # tokenized like _generate_hf (tokenize=True returns a dict in v5)
+            text = tok.apply_chat_template([system_msg] + history, tokenize=False, add_generation_prompt=True)
+            return len(tok(text)["input_ids"])
 
         # the history grows every tool step: an uncapped prompt ran the GPUs out of memory (Kaggle T4 x2, fp16)
         return self._generate_hf([system_msg] + fit_history(messages, count, self.cfg.local_max_input_tokens), n)
