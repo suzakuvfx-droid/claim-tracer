@@ -43,21 +43,26 @@ class LLM:
         model.eval()
         self._pipe = (tok, model)
 
-    def _chat_hf(self, system: str, user: str) -> str:
+    def _generate_hf(self, msgs: list[dict], max_new_tokens: int) -> str:
         import torch
+        from transformers import GenerationConfig
 
         if self._pipe is None:
             self._load_hf()
         tok, model = self._pipe
-        msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         prompt = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
         inputs = tok(prompt, return_tensors="pt").to(model.device)
+        # On a T4 the attention over a whole prompt at once needs heads x tokens^2 floats (8k tokens: +6.7 GiB, out
+        # of memory); read in 1024-token chunks, 16k tokens peaked at 8.7 GiB per GPU (Kaggle T4 x2, fp16).
+        chunks = {"prefill_chunk_size": 1024} if hasattr(GenerationConfig(), "prefill_chunk_size") else {}
         with torch.no_grad():
-            out = model.generate(
-                **inputs, max_new_tokens=self.cfg.llm_max_new_tokens, do_sample=False,
-                pad_token_id=tok.eos_token_id,
-            )
+            out = model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False,
+                                 pad_token_id=tok.eos_token_id, **chunks)
         return tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
+
+    def _chat_hf(self, system: str, user: str) -> str:
+        msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        return self._generate_hf(msgs, self.cfg.llm_max_new_tokens)
 
     def _chat_openai(self, system: str, user: str) -> str:
         import urllib.request
@@ -91,16 +96,16 @@ class LLM:
             )
             with urllib.request.urlopen(req, timeout=600) as r:
                 return json.loads(r.read())["choices"][0]["message"]["content"]
-        import torch
-
         if self._pipe is None:
             self._load_hf()
-        tok, model = self._pipe
-        prompt = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
-        inputs = tok(prompt, return_tensors="pt").to(model.device)
-        with torch.no_grad():
-            out = model.generate(**inputs, max_new_tokens=n, do_sample=False, pad_token_id=tok.eos_token_id)
-        return tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
+        tok = self._pipe[0]
+        system_msg = msgs[0]
+
+        def count(history: list[dict]) -> int:
+            return len(tok.apply_chat_template([system_msg] + history, tokenize=True, add_generation_prompt=True))
+
+        # the history grows every tool step: an uncapped prompt ran the GPUs out of memory (Kaggle T4 x2, fp16)
+        return self._generate_hf([system_msg] + fit_history(messages, count, self.cfg.local_max_input_tokens), n)
 
     # -- public -----------------------------------------------------------
     def chat(self, system: str, user: str) -> str:
@@ -117,6 +122,25 @@ class LLM:
                 return parsed
             user = user + "\n\nReturn ONLY valid JSON. No prose."
         return None
+
+
+def fit_history(messages: list[dict], count_tokens, limit: int) -> list[dict]:
+    """Keep the first message (the task) and the newest steps that fit in `limit` tokens; older steps are
+    dropped whole, starting at an assistant turn, and the task says how many were removed. Never modifies
+    `messages`."""
+    if len(messages) <= 2 or count_tokens(messages) <= limit:
+        return messages
+    first, rest = messages[0], messages[1:]
+
+    def with_note(dropped: int) -> dict:
+        return {**first, "content": f"{first['content']}\n\n[{dropped} older messages were removed to fit in memory.]"}
+
+    for start in range(1, len(rest)):
+        if rest[start]["role"] == "assistant":
+            kept = [with_note(start)] + rest[start:]
+            if count_tokens(kept) <= limit:
+                return kept
+    return [with_note(len(rest) - 1), rest[-1]]  # only the task and the latest message are left
 
 
 def extract_json(text: str):

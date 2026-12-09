@@ -861,6 +861,96 @@ def test_local_model_keeps_4bit_when_bitsandbytes_is_installed(monkeypatch):
     assert seen["quantization_config"][0] == "4bit" and "max_memory" not in seen  # 4-bit (~5 GiB) fits as is
 
 
+def test_local_history_keeps_the_task_and_newest_steps_within_the_token_limit():
+    # Kaggle T4 x2 (fp16): the local agent's history grew to ~20k tokens and generation ran out of CUDA memory
+    from src.llm import fit_history
+
+    msgs = [{"role": "user", "content": "T" * 100}]
+    for i in range(5):
+        msgs += [{"role": "assistant", "content": f"a{i}" + "x" * 98}, {"role": "user", "content": f"r{i}" + "y" * 98}]
+    msgs.append({"role": "user", "content": "final"})
+
+    def count(m):
+        return sum(len(x["content"]) for x in m)
+
+    assert fit_history(msgs, count, 10_000) is msgs  # fits: unchanged
+    kept = fit_history(msgs, count, 600)
+    assert count(kept) <= 600
+    assert kept[0]["content"].startswith("T" * 100) and "removed" in kept[0]["content"]  # the task stays, with a note
+    assert kept[1]["role"] == "assistant" and kept[-1]["content"] == "final"
+    assert [m["content"][:2] for m in kept[1:-1]] == ["a3", "r3", "a4", "r4"]  # newest steps kept, oldest dropped
+    assert msgs[0]["content"] == "T" * 100  # the caller's history is not modified
+
+
+def test_local_model_prompt_is_trimmed_to_the_input_token_limit(monkeypatch):
+    from src.llm import LLM
+
+    class Tok:  # one token per character
+        def apply_chat_template(self, msgs, tokenize=False, add_generation_prompt=True):
+            text = "".join(m["content"] for m in msgs)
+            return list(text) if tokenize else text
+
+    sent = {}
+    llm = LLM(Config().update({"local_max_input_tokens": 700}))
+    llm._pipe = (Tok(), None)
+    monkeypatch.setattr(LLM, "_generate_hf", lambda self, msgs, n: sent.update(msgs=msgs) or "ok")
+    history = [{"role": "user", "content": "T" * 100}]
+    for i in range(5):
+        history += [{"role": "assistant", "content": "x" * 100}, {"role": "user", "content": "y" * 100}]
+    assert llm.chat_messages("S" * 50, history) == "ok"
+    assert sent["msgs"][0] == {"role": "system", "content": "S" * 50}  # the system prompt is never dropped
+    assert len(Tok().apply_chat_template(sent["msgs"], tokenize=True)) <= 700
+
+
+def test_local_model_feeds_long_prompts_in_chunks(monkeypatch):
+    # Kaggle T4 x2: attention over a whole prompt at once needs heads x tokens^2 floats (8k tokens: +6.7 GiB, out of
+    # memory); in 1024-token chunks 16k tokens peaked at 8.7 GiB per GPU
+    import contextlib
+    import types
+
+    from src.llm import LLM
+
+    fake_tf = types.ModuleType("transformers")
+    fake_torch = types.ModuleType("torch")
+    fake_torch.no_grad = contextlib.nullcontext
+    monkeypatch.setitem(sys.modules, "transformers", fake_tf)
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    seen = {}
+
+    class Inputs(dict):
+        def to(self, device):
+            return self
+
+    class Tok:
+        eos_token_id = 0
+
+        def apply_chat_template(self, msgs, tokenize=False, add_generation_prompt=True):
+            return "prompt"
+
+        def __call__(self, prompt, return_tensors=None):
+            return Inputs(input_ids=SimpleNamespace(shape=(1, 3)))
+
+        def decode(self, ids, skip_special_tokens=True):
+            return "reply"
+
+    class Model:
+        device = "cuda:0"
+
+        def generate(self, **kw):
+            seen.update(kw)
+            return [[0, 0, 0, 1]]
+
+    llm = LLM(Config())
+    llm._pipe = (Tok(), Model())
+    fake_tf.GenerationConfig = lambda: SimpleNamespace(prefill_chunk_size=None)
+    assert llm._generate_hf([{"role": "user", "content": "hi"}], 5) == "reply"
+    assert seen["prefill_chunk_size"] == 1024 and seen["max_new_tokens"] == 5
+    seen.clear()
+    fake_tf.GenerationConfig = lambda: SimpleNamespace()  # older transformers: no chunking option, none passed
+    llm._generate_hf([{"role": "user", "content": "hi"}], 5)
+    assert "prefill_chunk_size" not in seen
+
+
 def test_local_model_problem_names_what_is_missing(monkeypatch):
     import importlib.util
 

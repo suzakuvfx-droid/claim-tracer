@@ -78,6 +78,7 @@ class Config:
     local_max_steps: int = 10          # tool rounds for the local (Qwen) agent
     local_context_chars: int = 24000   # paper text shown to the local model
     local_max_new_tokens: int = 1500
+    local_max_input_tokens: int = 16000  # prompt cap, oldest tool steps dropped (16k: 8.7 GiB per T4, measured)
 
     seed: int = 42
 
