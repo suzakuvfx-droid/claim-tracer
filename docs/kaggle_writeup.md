@@ -88,11 +88,11 @@ Estas son todas las fallas que tuvimos; el detalle está en el README.
 ## Detalles de ejecución
 - La API key se lee solo de la variable de entorno `ANTHROPIC_API_KEY` (en Kaggle, de *Secrets*). No hay keys en el código, en el repo ni en este Writeup.
 - El modelo es Claude Fable 5.2 (`claude-fable-5-2`) por la API de Anthropic, con *adaptive thinking*, `effort=high`, *prompt caching* y *structured outputs* para la decisión y el resumen. Si una petición es rechazada, entra el *server-side fallback* de Anthropic. No usa ningún otro proveedor ni búsqueda web.
-- Como alternativa local y gratis está Qwen2.5-7B-Instruct (Apache-2.0), en 4 bits en una GPU T4.
+- Como alternativa local y gratis está Qwen2.5-7B-Instruct (Apache-2.0), en 4 bits en una GPU T4, o en fp16 si falta `bitsandbytes`.
 - Versiones: Python 3.14.3, `anthropic` 2.17.0, pdfplumber 0.11.11, pandas 3.0.2, numpy 2.4.4, scipy 1.18.1, statsmodels 0.15.0, scikit-learn 1.9.1, openpyxl 3.1.5, xlrd 2.0.2, rdata 1.1.0.
 - Cada paper cuesta unos $2.72 y tarda unos 7 min de promedio (de $1.17 a $4.78 y de 2.6 a 15 min).
 - La colección de 5 papers costó unos $13.93 y tardó unos 37 min. El detalle por paper está en `outputs/run_details.json`, que se genera en cada corrida.
-- Hay 97 tests. El bucle de Claude se prueba con un cliente falso, sin gastar, y los tests incluyen papers de otras áreas: código MATLAB y Stata, datos Parquet y Stata, archivos comprimidos y PDF escaneados.
+- Hay 99 tests. El bucle de Claude se prueba con un cliente falso, sin gastar, y los tests incluyen papers de otras áreas: código MATLAB y Stata, datos Parquet y Stata, archivos comprimidos y PDF escaneados.
 
 ## Reglas
 - La única evidencia es la colección. No hay búsqueda web y el código generado no tiene red.

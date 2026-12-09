@@ -816,6 +816,46 @@ def test_local_model_that_cannot_run_here_stops_before_any_paper(monkeypatch):
         agent_mod.make_agent(Config())  # auto without a key
 
 
+def _fake_hf_stack(monkeypatch, bitsandbytes_installed: bool) -> dict:
+    """torch/transformers stand-ins: records what from_pretrained received, so no GPU or download is needed."""
+    import importlib.util
+    import types
+
+    seen = {}
+    model = SimpleNamespace(eval=lambda: None)
+    fake_tf = types.ModuleType("transformers")
+    fake_tf.AutoTokenizer = SimpleNamespace(from_pretrained=lambda path: "tok")
+    fake_tf.AutoModelForCausalLM = SimpleNamespace(from_pretrained=lambda path, **kw: seen.update(kw) or model)
+    fake_tf.BitsAndBytesConfig = lambda **kw: ("4bit", kw)
+    fake_torch = types.ModuleType("torch")
+    fake_torch.float16 = "float16"
+    monkeypatch.setitem(sys.modules, "transformers", fake_tf)
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    real = importlib.util.find_spec
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name, *a: (
+        (object() if bitsandbytes_installed else None) if name == "bitsandbytes" else real(name, *a)))
+    import src.models
+    monkeypatch.setattr(src.models, "resolve", lambda name: name)
+    return seen
+
+
+def test_local_model_loads_without_4bit_when_bitsandbytes_is_missing(monkeypatch):
+    # Kaggle's image dropped bitsandbytes: the 4-bit load raised ImportError and every paper ended "not evaluated".
+    from src.llm import LLM
+
+    seen = _fake_hf_stack(monkeypatch, bitsandbytes_installed=False)
+    LLM(Config())._load_hf()
+    assert "quantization_config" not in seen and seen["device_map"] == "auto"
+
+
+def test_local_model_keeps_4bit_when_bitsandbytes_is_installed(monkeypatch):
+    from src.llm import LLM
+
+    seen = _fake_hf_stack(monkeypatch, bitsandbytes_installed=True)
+    LLM(Config())._load_hf()
+    assert seen["quantization_config"][0] == "4bit"
+
+
 def test_local_model_problem_names_what_is_missing(monkeypatch):
     import importlib.util
 

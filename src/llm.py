@@ -16,11 +16,16 @@ class LLM:
 
     # -- backends -------------------------------------------------------
     def _load_hf(self):
+        import importlib.util
+
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         kwargs = {"device_map": "auto", "torch_dtype": torch.float16}
-        if self.cfg.llm_load_in_4bit:
+        four_bit = self.cfg.llm_load_in_4bit and importlib.util.find_spec("bitsandbytes") is not None
+        if self.cfg.llm_load_in_4bit and not four_bit:  # e.g. Kaggle images without it: fp16 still fits 2x T4
+            print("bitsandbytes is not installed: loading the local model in fp16 instead of 4-bit.", flush=True)
+        if four_bit:
             from transformers import BitsAndBytesConfig
 
             kwargs["quantization_config"] = BitsAndBytesConfig(

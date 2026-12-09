@@ -206,7 +206,7 @@ El resumen para los jueces, con la tabla de resultados por paper, está en [`doc
 |---|---|
 | Modelo principal | Claude Fable 5.2 (`claude-fable-5-2`) por la API de Anthropic, el modelo más capaz disponible para todos los clientes. Con el mismo código se puede usar `--set claude_model=claude-opus-5-5`, que cuesta la mitad. Usa *adaptive thinking*, `effort=high`, respuestas en streaming, *prompt caching* y *structured outputs* para la decisión con rúbrica y el resumen de la colección |
 | Respaldo si el modelo rechaza una petición | El *server-side fallback* de Anthropic (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`) |
-| Modelo local alternativo | `Qwen/Qwen2.5-7B-Instruct` (Apache-2.0) en 4 bits, en una GPU T4. No cuesta nada ni necesita key, pero la calidad es menor |
+| Modelo local alternativo | `Qwen/Qwen2.5-7B-Instruct` (Apache-2.0) en 4 bits, en una GPU T4; si falta `bitsandbytes` (la imagen actual de Kaggle no lo trae), se carga en fp16 en las 2 T4. No cuesta nada ni necesita key, pero la calidad es menor |
 | Proveedores externos | Solo Anthropic. Sin búsqueda web |
 | Dependencias | Están en `requirements.txt`; las versiones exactas de cada corrida quedan en `run_details.json` |
 | Precio de Fable 5.2 | $8 por millón de tokens de entrada, $40 por millón de salida y $0.20 por millón leídos de la caché |
