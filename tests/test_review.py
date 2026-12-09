@@ -829,6 +829,8 @@ def _fake_hf_stack(monkeypatch, bitsandbytes_installed: bool) -> dict:
     fake_tf.BitsAndBytesConfig = lambda **kw: ("4bit", kw)
     fake_torch = types.ModuleType("torch")
     fake_torch.float16 = "float16"
+    fake_torch.cuda = SimpleNamespace(  # Kaggle's GPU T4 x2: 14.56 GiB each
+        device_count=lambda: 2, get_device_properties=lambda i: SimpleNamespace(total_memory=15_637_086_208))
     monkeypatch.setitem(sys.modules, "transformers", fake_tf)
     monkeypatch.setitem(sys.modules, "torch", fake_torch)
     real = importlib.util.find_spec
@@ -846,6 +848,9 @@ def test_local_model_loads_without_4bit_when_bitsandbytes_is_missing(monkeypatch
     seen = _fake_hf_stack(monkeypatch, bitsandbytes_installed=False)
     LLM(Config())._load_hf()
     assert "quantization_config" not in seen and seen["device_map"] == "auto"
+    # fp16 weights (~14 GiB) spread over both GPUs with room left for the long prompts; the uneven default split
+    # filled GPU 0 and the first generation ran out of CUDA memory on Kaggle
+    assert seen["max_memory"] == {0: "8GiB", 1: "8GiB", "cpu": "24GiB"}
 
 
 def test_local_model_keeps_4bit_when_bitsandbytes_is_installed(monkeypatch):
@@ -853,7 +858,7 @@ def test_local_model_keeps_4bit_when_bitsandbytes_is_installed(monkeypatch):
 
     seen = _fake_hf_stack(monkeypatch, bitsandbytes_installed=True)
     LLM(Config())._load_hf()
-    assert seen["quantization_config"][0] == "4bit"
+    assert seen["quantization_config"][0] == "4bit" and "max_memory" not in seen  # 4-bit (~5 GiB) fits as is
 
 
 def test_local_model_problem_names_what_is_missing(monkeypatch):

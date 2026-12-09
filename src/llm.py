@@ -31,6 +31,10 @@ class LLM:
             kwargs["quantization_config"] = BitsAndBytesConfig(
                 load_in_4bit=True, bnb_4bit_compute_dtype=torch.float16, bnb_4bit_quant_type="nf4"
             )
+        else:  # fp16 weights (~14 GiB for 7B): at most 60% of each GPU, so long prompts still fit (rest on CPU)
+            kwargs["max_memory"] = {i: f"{int(torch.cuda.get_device_properties(i).total_memory * 0.6 / 2**30)}GiB"
+                                    for i in range(torch.cuda.device_count())}
+            kwargs["max_memory"]["cpu"] = "24GiB"
         from .models import resolve
 
         path = resolve(self.cfg.llm_model)
