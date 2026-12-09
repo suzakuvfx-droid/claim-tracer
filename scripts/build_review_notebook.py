@@ -54,7 +54,10 @@ except Exception as e:
     print('No ANTHROPIC_API_KEY secret: the local model fallback (Qwen2.5-7B on GPU) will be used.', e)"""),
     ("code", """# 3) Find the collection (any folder whose sub-folders contain paper.pdf)
 papers = sorted(glob.glob('/kaggle/input/**/paper.pdf', recursive=True))
-COLLECTION = os.path.commonpath([os.path.dirname(os.path.dirname(p)) for p in papers]) if papers else None
+if not papers:
+    raise FileNotFoundError('No paper.pdf under /kaggle/input. Add the paper collection with Add Input (right panel), '
+                            'wait until it is listed under Input, then Run All again.')
+COLLECTION = os.path.commonpath([os.path.dirname(os.path.dirname(p)) for p in papers])
 print(len(papers), 'papers in', COLLECTION)
 for p in papers:
     print(' -', os.path.basename(os.path.dirname(p)))"""),
