@@ -5,7 +5,7 @@ Deterministic guards (they run after the model, so the model cannot skip them):
      review and listed in an appendix;
   2. a verdict other than "Cannot be assessed" with no valid citation is downgraded to "Cannot be assessed";
   3. a reproduction marked Verified/Contradicted must cite an analysis run or a data/supplement file,
-     otherwise it becomes "Impossible to assess";
+     otherwise it becomes "Cannot be assessed";
   4. every main claim gets an evidence-check entry; the summary is capped at 150 words.
 """
 from __future__ import annotations
@@ -48,7 +48,7 @@ def _norm_repro(v) -> str:
         return "Verified"
     if s.startswith(("contradict", "fail", "mismatch", "not reproduc", "differ")):
         return "Contradicted"
-    return "Impossible to assess"
+    return "Cannot be assessed"
 
 
 def _pick(v, options, default):
@@ -131,7 +131,7 @@ def normalize_dossier(raw: dict, bundle, runs: dict) -> dict:
         if ent["verdict"] != "Cannot be assessed" and not ent["citations"]:
             ent["guards"].append(f"verdict '{ent['verdict']}' downgraded: no citation could be verified")
             ent["verdict"] = "Cannot be assessed"
-        if ent["reproduction"] != "Impossible to assess":
+        if ent["reproduction"] != "Cannot be assessed":
             backing = [c for c in ent["citations"]
                        if (RUN_ID.fullmatch(c["source"]) and runs.get(c["source"]) is not None
                            and runs[c["source"]].returncode == 0)
@@ -139,13 +139,13 @@ def normalize_dossier(raw: dict, bundle, runs: dict) -> dict:
             if not backing:
                 ent["guards"].append(f"reproduction '{ent['reproduction']}' changed: no successful analysis run "
                                      "or data file cited")
-                ent["reproduction"] = "Impossible to assess"
+                ent["reproduction"] = "Cannot be assessed"
         guards += [f"{ent['claim_id']}: {g}" for g in ent["guards"]]
         seen.add(ent["claim_id"])
         evidence.append(ent)
     for c in claims:
         if c["id"] not in seen:
-            evidence.append({"claim_id": c["id"], "verdict": "Cannot be assessed", "reproduction": "Impossible to assess",
+            evidence.append({"claim_id": c["id"], "verdict": "Cannot be assessed", "reproduction": "Cannot be assessed",
                              "reported": "", "reproduced": "", "explanation": "The review did not assess this claim.",
                              "citations": [], "guards": ["no evidence-check entry from the model"]})
             guards.append(f"{c['id']}: no evidence-check entry from the model")
@@ -215,7 +215,7 @@ def render_markdown(d: dict, runs: dict, meta: dict | None = None) -> str:
     L += [f"**Recommendation:** {rec['decision']} (confidence: {rec['confidence']})  ",
           (f"**Reproduction:** {count('reproduction', 'Verified')} verified · "
            f"{count('reproduction', 'Contradicted')} contradicted · "
-           f"{count('reproduction', 'Impossible to assess')} impossible to assess  "),
+           f"{count('reproduction', 'Cannot be assessed')} cannot be assessed  "),
           (f"**Citations:** {st['valid']} checked against the files ({st['quote_verified']} with the exact quote "
            f"found), {st['discarded']} discarded"), "",
           f"## 1. Summary ({len(d['summary'].split())} words)", d["summary"] or "_not available_", "",

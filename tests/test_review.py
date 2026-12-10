@@ -140,7 +140,7 @@ def test_readme_is_not_an_analysis_run():
     d = normalize_dossier(raw, b, {})
     assert len(d["evidence_check"]) == 1  # 'c1' and 'C1' are the same claim
     e = d["evidence_check"][0]
-    assert e["verdict"] == "Supported" and e["reproduction"] == "Impossible to assess"
+    assert e["verdict"] == "Supported" and e["reproduction"] == "Cannot be assessed"
 
 
 def test_sandbox_blocks_network_programs_and_home(tmp_path, monkeypatch):
@@ -184,7 +184,7 @@ def test_guards_downgrade_unsupported_verdicts():
     d = normalize_dossier(raw, b, runs)
     ev = {e["claim_id"]: e for e in d["evidence_check"]}
     assert ev["C1"]["verdict"] == "Not supported" and ev["C1"]["reproduction"] == "Contradicted"
-    assert ev["C2"]["verdict"] == "Cannot be assessed" and ev["C2"]["reproduction"] == "Impossible to assess"
+    assert ev["C2"]["verdict"] == "Cannot be assessed" and ev["C2"]["reproduction"] == "Cannot be assessed"
     assert ev["C3"]["verdict"] == "Cannot be assessed"  # missing entry is added, not silently dropped
     assert len(d["summary"].split()) <= 151 and d["citation_stats"]["discarded"] == 1
     assert d["recommendation"] == {"decision": "Major revision", "confidence": "Medium", "justification": "x"}
@@ -609,7 +609,7 @@ def _dossier(repro: dict) -> dict:
 def test_rubric_decision_comes_from_the_criterion_and_confidence_from_the_evidence():
     from src.decision import apply_decision
 
-    d = _dossier({"C1": "Verified", "C2": "Impossible to assess", "C3": "Contradicted"})
+    d = _dossier({"C1": "Verified", "C2": "Cannot be assessed", "C3": "Contradicted"})
     assert apply_decision(d, {"central_claims": ["C1", "C2"], "criterion": DECISION_CRITERIA[2],
                               "confidence": "High", "justification": "C2's test is not identified."})
     rec = d["recommendation"]
@@ -618,7 +618,7 @@ def test_rubric_decision_comes_from_the_criterion_and_confidence_from_the_eviden
     assert rec["central_claims"] == ["C1", "C2"] and rec["method"] == "rubric"
     assert d["agent_recommendation"] == {"decision": "Minor revision", "confidence": "Medium", "justification": "agent"}
 
-    d = _dossier({"C1": "Impossible to assess", "C2": "Verified"})
+    d = _dossier({"C1": "Cannot be assessed", "C2": "Verified"})
     apply_decision(d, {"central_claims": ["C1"], "criterion": "minor revision", "confidence": "High",
                        "justification": "j"})  # loose wording is mapped to the rubric's own criterion
     assert d["recommendation"]["decision"] == "Minor revision" and d["recommendation"]["confidence"] == "Low"

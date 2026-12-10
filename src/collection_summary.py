@@ -100,13 +100,13 @@ def summarize_collection(dossiers, bundles, agent, usage, cfg, root_docs: str = 
 
 def render_collection_md(summary: dict, dossiers: list[dict], run_details: dict) -> str:
     L = ["# Collection summary", ""]
-    L += ["| Paper | Recommendation | Verified | Contradicted | Impossible to assess | Citations checked |",
+    L += ["| Paper | Recommendation | Verified | Contradicted | Cannot be assessed | Citations checked |",
           "|---|---|---|---|---|---|"]
     for d in dossiers:
         n = Counter(e["reproduction"] for e in d["evidence_check"])
         r = d["recommendation"]
         L.append(f"| {d['paper_id']} | {r['decision']} ({r['confidence']}) | {n['Verified']} | {n['Contradicted']} | "
-                 f"{n['Impossible to assess']} | {d['citation_stats']['valid']}/{d['citation_stats']['valid'] + d['citation_stats']['discarded']} |")
+                 f"{n['Cannot be assessed']} | {d['citation_stats']['valid']}/{d['citation_stats']['valid'] + d['citation_stats']['discarded']} |")
     L += ["", "## Overview", summary.get("overview") or "_not available_", ""]
     for key, label in (("conflicting_findings", "Conflicting findings across papers"),
                        ("shared_data", "Studies that share data"),

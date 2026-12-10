@@ -43,7 +43,7 @@ Dos hallazgos concretos:
 4. Luego se aplican guardias escritas en código, que no dependen del modelo:
    - Una cita cuyo texto no aparece en la página, línea o corrida que indica se descarta.
    - Un veredicto sin citas válidas pasa a *Cannot be assessed*.
-   - Un "Verified" o "Contradicted" que no cita un análisis o un archivo de datos pasa a *Impossible to assess*.
+   - Un "Verified" o "Contradicted" que no cita un análisis o un archivo de datos pasa a *Cannot be assessed*.
    - Si no hay datos, el sistema no inventa.
    - Hay un chequeo estadístico que no necesita los datos (`src/statcheck.py`, con la idea de *statcheck*). Recalcula el p-valor de cada t, F, χ², r y z reportado y comprueba que el IC del 95 % de cada OR/RR/HR coincida con su p, con margen para el redondeo. El agente recibe los que no cuadran, con página y cita, y los comprueba con `run_python`. Funciona con papers de cualquier campo.
 5. La decisión sale de una rúbrica fija: seis criterios ordenados, de *Reject* a *Minor*, los mismos para todos los papers. Una petición corta y sin herramientas lee el dossier terminado y nombra el primer criterio que se cumple, y el código deriva la decisión de ese criterio. La confianza queda limitada por cuántas afirmaciones centrales se recalcularon de verdad. Que falten datos baja la confianza, pero no empeora la decisión.
@@ -101,7 +101,7 @@ Estas son todas las fallas que tuvimos; el detalle está en el README.
 - Nadie edita a mano la salida que se evalúa.
 
 ## Limitaciones
-- Si un paper no trae datos por participante, sus números clave quedan como *Impossible to assess*; en Meigs, por ejemplo, el estadístico C y los odds ratios ajustados.
+- Si un paper no trae datos por participante, sus números clave quedan como *Cannot be assessed*; en Meigs, por ejemplo, el estadístico C y los odds ratios ajustados.
 - Qué es "central" y si un diseño "puede sesgar" lo sigue juzgando el modelo, aunque ahora dentro de una rúbrica escrita que se puede auditar.
 - El texto que se extrae del PDF no incluye las etiquetas dibujadas dentro de las figuras. Las citas a esas etiquetas se descartan, aunque el modelo sí ve la figura.
 - El código de los autores en R, MATLAB o Stata no se ejecuta; se reescribe en Python, así que una diferencia puede venir de esa traducción. El dossier muestra el código de cada corrida para revisarlo.

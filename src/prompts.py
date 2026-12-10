@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 
 VERDICTS = ["Supported", "Partially supported", "Not supported", "Cannot be assessed"]
-REPRO = ["Verified", "Contradicted", "Impossible to assess"]
+REPRO = ["Verified", "Contradicted", "Cannot be assessed"]
 DECISIONS = ["Accept", "Minor revision", "Major revision", "Reject"]
 CONFIDENCE = ["Low", "Medium", "High"]
 # Decision rubric: checked in this order, the first criterion that holds decides. The decision is the text before
@@ -107,12 +107,12 @@ How to work:
 4. Reproduce with run_python: load the files and recompute the reported numbers (counts, means and SDs, rates, effect sizes, regression coefficients and standard errors, test statistics and p-values, odds/hazard ratios, model or classifier metrics, fitted parameters, physical or chemical quantities, ...). Write small focused scripts, print every number you compare, and fix your code when it fails. If the authors shared code in R, MATLAB, Stata, Julia or another language, read it to learn exactly what they computed and re-implement that in Python (other programs cannot run here). If a claim is a derivation or a model rather than a data analysis, check it numerically (sympy, numpy, scipy) or by internal consistency.
 5. Compare with what the authors reported. Call it a match only within the reported rounding (or a tolerance you state). Report both numbers.
 6. Check consistency between abstract, text, tables, figures and data (totals that do not add up, numbers that differ between places, denominators, units, percentages that do not match their counts). Without raw data you can still check internal consistency: p-values against their test statistics, confidence intervals against estimates, and whether a mean of integer-valued data (e.g. Likert items) is possible for its N (GRIM test).
-7. If the data needed is not in the folder (for example individual-level data was not shared), the reproduction is "Impossible to assess"; say exactly what is missing. Never invent numbers, files or evidence.
+7. If the data needed is not in the folder (for example individual-level data was not shared), the reproduction is "Cannot be assessed"; say exactly what is missing. Never invent numbers, files or evidence.
 
 Evidence rules:
 - Every statement in the review must be backed by citations {{source, locator, quote}}: source is a file path relative to the folder or a run id (R1, R2, ...); locator is the PDF page "p.N" (N = page index in the PDF file, 1 = first page, NOT the journal's printed page number), lines "L10-L12" as numbered by read_file, or "Sheet!L4" for spreadsheets; quote is a short verbatim excerpt from that exact place or from the run output. Quotes are checked automatically against the text that read_file, search and run_python return (not against the PDF image), and a citation whose quote is not found there is discarded: copy quotes from tool output, keep them short (a number with its label is enough, e.g. "C statistic 0.900"), and never paraphrase inside a quote. Text drawn inside a figure (axis labels, numbers on bars or panels) is not in that text: for a value read from inside a figure, quote the figure caption or the sentence that reports the value, and say in the explanation that the value was read from the figure.
 - Citations are verified automatically against the files. Citations that cannot be found are discarded, and verdicts left without valid evidence are downgraded to "Cannot be assessed".
-- Verdict scale: Supported / Partially supported / Not supported / Cannot be assessed. Reproduction status: Verified / Contradicted / Impossible to assess.
+- Verdict scale: Supported / Partially supported / Not supported / Cannot be assessed. Reproduction status: Verified / Contradicted / Cannot be assessed.
 - Reporting gaps: keep documented problems (errors, inconsistencies, questionable methods you can point to) separate from missing information (things a reader needs that are not reported).
 
 Budget: about {max_turns} tool calls in total. Prefer one well-written script over many tiny ones. When you have finished investigating, reply with a short plain-text note that starts with DONE and lists, per claim, what you verified."""
@@ -155,7 +155,7 @@ def final_instruction(language: str, schema_in_text: bool = False) -> str:
             "Summary: at most 120 words. Number the main claims C1, C2, ... and give exactly one evidence_check "
             "entry per claim. Cite your analysis runs (R1, R2, ...) for every reproduced number and the paper/data "
             "location for every reported number. Use only evidence you actually saw; if a claim could not be checked, "
-            "say so and use 'Cannot be assessed' / 'Impossible to assess'. Put failed or impossible reproductions in "
+            "say so and use 'Cannot be assessed'. Put failed or impossible reproductions in "
             "data_code_check.failed or could_not_run with the reason. Questions for authors: 3-6 specific questions. "
             "Recommendation: apply the decision rubric below, name the criterion you used and the central claims "
             f"in the justification (2-4 sentences).\n\n{DECISION_RULES}")

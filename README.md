@@ -2,7 +2,7 @@
 
 Revisor automático de artículos científicos, hecho para el AI Robotix Hackathon 2026.
 
-Le das una colección de papers y, para cada uno, un agente lee el `paper.pdf`, el `README.md`, los datos (`data/`) y los suplementos (`supplements/`). Después rehace los análisis en Python y compara sus números con los que publicaron los autores. Cada afirmación termina marcada como Verified, Contradicted o Impossible to assess.
+Le das una colección de papers y, para cada uno, un agente lee el `paper.pdf`, el `README.md`, los datos (`data/`) y los suplementos (`supplements/`). Después rehace los análisis en Python y compara sus números con los que publicaron los autores. Cada afirmación termina marcada como Verified, Contradicted o Cannot be assessed.
 
 Por cada paper sale un dossier de revisión en el que cada hallazgo dice de dónde viene: archivo y página, archivo y línea, o el análisis que lo produjo. Al final se escribe un resumen de toda la colección.
 
@@ -63,7 +63,7 @@ El agente trabaja en un bucle con herramientas:
 3. Escribe scripts y los corre con `run_python` sobre una copia temporal de la carpeta. Así recalcula conteos, medias, coeficientes de regresión, tamaños de efecto, estadísticos y p-valores, métricas de un modelo o magnitudes físicas. Si los autores compartieron código en R, MATLAB o Stata, lo lee y rehace el cálculo en Python. Las derivaciones las comprueba numéricamente con sympy, numpy o scipy.
 4. Compara su resultado con lo publicado, dentro del redondeo que usaron los autores.
 
-Cada ejecución se guarda como `R1`, `R2`, ... (código y salida) y se puede citar como evidencia. Si los datos que hacen falta no están en la carpeta, la afirmación queda como Impossible to assess y el dossier dice qué falta. El sistema no inventa evidencia.
+Cada ejecución se guarda como `R1`, `R2`, ... (código y salida) y se puede citar como evidencia. Si los datos que hacen falta no están en la carpeta, la afirmación queda como Cannot be assessed y el dossier dice qué falta. El sistema no inventa evidencia.
 
 ### 3. Cómo escribe el dossier
 Cuando termina de investigar, el modelo devuelve el dossier en JSON con un esquema fijo. El esquema va en el último mensaje y el código valida el JSON; así la petición final tiene la misma forma que las anteriores y todo el historial se lee de la caché (la falla de infraestructura de más abajo explica por qué importa). El dossier tiene:
@@ -106,7 +106,7 @@ Cada cita tiene la forma `{source, locator, quote}`, por ejemplo `paper.pdf · p
 | La cita apunta a la corrida R*n* equivocada y el texto lo imprimió otra | La mueve a la corrida correcta y lo anota |
 | Cita a una página escaneada (PDF sin capa de texto en la mayoría de sus páginas) | Acepta la página y la marca como "cita no comprobable". En un PDF normal, una página de figura sin texto se sigue comprobando |
 | Veredicto sin ninguna cita válida | Lo baja a Cannot be assessed |
-| "Verified" o "Contradicted" sin citar una corrida o un archivo de datos | Pasa a Impossible to assess |
+| "Verified" o "Contradicted" sin citar una corrida o un archivo de datos | Pasa a Cannot be assessed |
 | Afirmación que quedó sin evaluar | Se agrega igual, como Cannot be assessed |
 | Estadístico reportado con su p-valor: t, F, χ², r y z en estilo APA, y OR/RR/HR con IC del 95 % | `src/statcheck.py` recalcula el p a partir del estadístico y sus grados de libertad, con margen para el redondeo de ambos. Es la idea de *statcheck* (Nuijten et al. 2016). En las razones, el IC y el p tienen que coincidir en significancia. Funciona con papers de cualquier campo y no necesita los datos. Antes de investigar, el agente recibe la lista de los que no cuadran, con página y cita textual, y tiene que comprobarlos con `run_python`, porque puede ser un test de una cola, una corrección por comparaciones múltiples o una errata. El resultado queda en el apéndice B del dossier |
 
