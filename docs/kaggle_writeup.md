@@ -11,6 +11,13 @@ Por cada paper sale un dossier con un resumen de hasta 150 palabras, las afirmac
 
 Cada hallazgo dice de dónde sale: archivo y página, archivo y línea, o la corrida de análisis R*n*. El código comprueba cada cita antes de aceptarla.
 
+## Por qué tarda minutos y cuesta dólares
+Un revisor que hace una sola llamada al modelo tarda segundos y cuesta centavos, pero solo opina sobre el texto: no rehace ningún cálculo y nadie comprueba sus citas. Un estudio de 2025 (SPOT, arXiv 2505.11855) probó los modelos más fuertes leyendo el paper directamente, en 83 papers con errores confirmados: el mejor encontró el 21 % de los errores, con un 6 % de precisión. Por eso Claim Tracer no le pide una opinión al modelo, lo pone a investigar.
+
+Con los $2.72 y los 7 min de un paper promedio se paga trabajo que se puede comprobar: unos 6 análisis en Python con los datos de los autores (32 en los 5 papers), unas 98 citas por paper comprobadas por código en su archivo, página o línea (488 en total; 2 descartadas) y una decisión tomada con una rúbrica fija. Una cita que no aparece en su fuente se descarta antes de escribir el dossier, y en esta competición una cita inventada vale cero.
+
+El gasto sigue al trabajo que permiten los datos: Strittmatter, con un solo análisis posible, costó $1.17 y 2.6 min; Mathys, con 13, $4.78 y 15 min. En el benchmark, con papers más cortos, fueron entre $0.51 y $0.87 y menos de 3 min. Hay un tope de $5 por paper, y quien prefiera velocidad tiene `effort=medium` (29 % más barato y 33 % más rápido, medido) y `parallel_papers`.
+
 ## Resultados en la colección (corrida real del 2026-12-07)
 
 | Paper | Afirmaciones | Verified | Contradicted | Imposible de evaluar | Análisis | Citas válidas | Recomendación | Costo | Tiempo |
